@@ -1,0 +1,775 @@
+<section id="seguranca">
+                <h2>🔒 Segurança em Redes: Protegendo a Informação</h2>
+
+                <div class="concept-box">
+                    <h3>O Problema Fundamental: Redes São Inerentemente Inseguras</h3>
+                    <p>Quando você envia dados pela internet, eles passam por <strong>dezenas de roteadores</strong> e <strong>redes desconhecidas</strong>. Qualquer um no caminho pode potencialmente:</p>
+                    <ul>
+                        <li>📖 <strong>Ler seus dados</strong> (espionagem)</li>
+                        <li>✏️ <strong>Modificar seus dados</strong> (man-in-the-middle)</li>
+                        <li>🎭 <strong>Fingir ser você</strong> (spoofing)</li>
+                        <li>💥 <strong>Sobrecarregar servidores</strong> (DoS/DDoS)</li>
+                        <li>🚪 <strong>Invadir sistemas</strong> (exploits, backdoors)</li>
+                    </ul>
+
+                    <p><strong>Pergunta central:</strong> Como garantir <strong>confidencialidade</strong>, <strong>integridade</strong>, <strong>autenticidade</strong> e <strong>disponibilidade</strong> em uma rede hostil?</p>
+
+                    <p><strong>Resposta:</strong> Implementar <strong>camadas de segurança</strong> em múltiplos níveis: criptografia, firewalls, autenticação, controle de acesso, e monitoramento.</p>
+                </div>
+
+                <div class="subtitle">🧱 Firewall: A Primeira Linha de Defesa</div>
+
+                <div class="concept-box">
+                    <h3>O Que É Um Firewall?</h3>
+                    <p>Um <strong>firewall</strong> é um sistema que <strong>filtra tráfego de rede</strong> baseado em regras predefinidas, permitindo ou bloqueando conexões.</p>
+
+                    <p><strong>Tipos de Firewall:</strong></p>
+                    <ul>
+                        <li><strong>Firewall de Pacotes (Stateless):</strong> Analisa cada pacote individualmente
+                            <ul>
+                                <li>Verifica IP origem/destino, porta origem/destino, protocolo</li>
+                                <li>Rápido, mas limitado (não entende contexto da conexão)</li>
+                            </ul>
+                        </li>
+                        <li><strong>Firewall Stateful (Com Estado):</strong> Rastreia conexões ativas
+                            <ul>
+                                <li>Lembra do handshake TCP e permite respostas automaticamente</li>
+                                <li>Mais inteligente e seguro</li>
+                            </ul>
+                        </li>
+                        <li><strong>Firewall de Aplicação (WAF):</strong> Analisa conteúdo da Camada 7
+                            <ul>
+                                <li>Entende HTTP, SQL, etc.</li>
+                                <li>Bloqueia SQL Injection, XSS, etc.</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="example">
+                    <span class="example-title">📖 Exemplo: Regras Básicas de Firewall</span>
+                    <pre><code># Linux iptables (firewall stateful)
+
+# Política padrão: BLOQUEAR TUDO
+iptables -P INPUT DROP
+iptables -P FORWARD DROP
+iptables -P OUTPUT ACCEPT
+
+# Permitir loopback (localhost)
+iptables -A INPUT -i lo -j ACCEPT
+
+# Permitir conexões já estabelecidas (stateful!)
+iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+
+# Permitir SSH (porta 22) apenas de IP específico
+iptables -A INPUT -p tcp --dport 22 -s 192.168.1.100 -j ACCEPT
+
+# Permitir HTTP e HTTPS para todos
+iptables -A INPUT -p tcp --dport 80 -j ACCEPT
+iptables -A INPUT -p tcp --dport 443 -j ACCEPT
+
+# Bloquear ping (ICMP)
+iptables -A INPUT -p icmp --icmp-type echo-request -j DROP</code></pre>
+
+                    <p><strong>✅ Resultado:</strong></p>
+                    <ul>
+                        <li>Apenas SSH do IP 192.168.1.100 é permitido</li>
+                        <li>HTTP/HTTPS abertos para qualquer um</li>
+                        <li>Ping bloqueado (stealth mode)</li>
+                        <li>Tudo que não foi explicitamente permitido é BLOQUEADO</li>
+                    </ul>
+                </div>
+
+                <div class="warning">
+                    <span class="warning-title">⚠️ Princípio do Menor Privilégio</span>
+                    <p><strong>Regra de ouro da segurança:</strong> "Bloqueie tudo por padrão, permita apenas o necessário"</p>
+                    <ul>
+                        <li>❌ <strong>Errado:</strong> Permitir tudo, bloquear alguns (whitelist inverso)</li>
+                        <li>✅ <strong>Correto:</strong> Bloquear tudo, permitir alguns (whitelist)</li>
+                    </ul>
+                </div>
+
+                <div class="subtitle">🔐 Criptografia: Tornando Dados Ilegíveis</div>
+
+                <div class="concept-box">
+                    <h3>Por Que Criptografar?</h3>
+                    <p>Dados em <strong>texto plano</strong> (plaintext) podem ser lidos por qualquer um no caminho. <strong>Criptografia</strong> transforma dados em formato ilegível (ciphertext) que só pode ser lido com a <strong>chave correta</strong>.</p>
+
+                    <p><strong>Tipos de Criptografia:</strong></p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Como Funciona</th>
+                                <th>Uso</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Simétrica</strong></td>
+                                <td>Mesma chave para cifrar e decifrar</td>
+                                <td>AES (arquivos, VPN, disco)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Assimétrica</strong></td>
+                                <td>Chave pública cifra, chave privada decifra</td>
+                                <td>RSA, HTTPS, SSH, assinaturas digitais</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Hash</strong></td>
+                                <td>Via única (não pode decifrar)</td>
+                                <td>SHA-256, senhas, integridade</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="analogy">
+                    <span class="analogy-title">🔑 Analogia: Criptografia Simétrica vs Assimétrica</span>
+
+                    <p><strong>Criptografia Simétrica:</strong></p>
+                    <p>É como um <strong>cofre com uma única chave</strong>. Você e seu amigo têm cópias da mesma chave. Problema: como entregar a chave pro seu amigo de forma segura?</p>
+
+                    <p><strong>Criptografia Assimétrica:</strong></p>
+                    <p>É como uma <strong>caixa de correio pública</strong>:</p>
+                    <ul>
+                        <li><strong>Chave pública:</strong> Cadeado aberto que qualquer um pode usar para lacrar envelopes</li>
+                        <li><strong>Chave privada:</strong> Única chave que abre o cadeado (só você tem)</li>
+                    </ul>
+                    <p>Qualquer um pode te enviar mensagens lacradas (cifradas com sua chave pública), mas <strong>só você</strong> pode abrir (com sua chave privada)!</p>
+                </div>
+
+                <div class="example">
+                    <span class="example-title">📖 Exemplo: Como HTTPS Funciona (TLS Handshake Simplificado)</span>
+
+                    <p><strong>Passo 1: Cliente conecta ao servidor (443)</strong></p>
+                    <pre><code>Cliente → Servidor: "Olá! Quero conexão segura. Suporto AES-256, RSA-2048..."</code></pre>
+
+                    <p><strong>Passo 2: Servidor envia certificado digital</strong></p>
+                    <pre><code>Servidor → Cliente: "Aqui está meu certificado assinado por Let's Encrypt"
+Certificado contém:
+  - Nome do site: www.example.com
+  - Chave pública do servidor
+  - Assinatura da CA (Autoridade Certificadora)</code></pre>
+
+                    <p><strong>Passo 3: Cliente valida certificado</strong></p>
+                    <pre><code>Cliente verifica:
+  ✅ Certificado é válido (não expirou)
+  ✅ Assinado por CA confiável (Let's Encrypt está na lista de confiança)
+  ✅ Nome do certificado = nome do site</code></pre>
+
+                    <p><strong>Passo 4: Cliente gera chave simétrica temporária</strong></p>
+                    <pre><code>Cliente gera: chave_sessao = "abc123xyz789" (aleatória)
+Cliente cifra chave_sessao com chave pública do servidor
+Cliente → Servidor: chave_sessao_cifrada</code></pre>
+
+                    <p><strong>Passo 5: Servidor decifra com chave privada</strong></p>
+                    <pre><code>Servidor usa sua chave privada para decifrar
+Servidor agora tem: chave_sessao = "abc123xyz789"
+✅ Ambos têm a mesma chave simétrica!</code></pre>
+
+                    <p><strong>Passo 6: Comunicação criptografada</strong></p>
+                    <pre><code>A partir de agora, toda comunicação usa AES com chave_sessao
+Cliente → Servidor: dados_cifrados_com_AES(chave_sessao)
+Servidor → Cliente: resposta_cifrada_com_AES(chave_sessao)
+
+🔒 Espias veem apenas lixo binário ilegível!</code></pre>
+                </div>
+
+                <div class="subtitle">⚔️ Tipos de Ataques Comuns</div>
+
+                <div class="comparison-table">
+                    <div class="comparison-card" style="border-color: #e74c3c;">
+                        <h4>💥 DoS/DDoS - Denial of Service</h4>
+                        <p><strong>Objetivo:</strong> Sobrecarregar servidor até ele ficar indisponível</p>
+
+                        <p><strong>Como funciona:</strong></p>
+                        <ul>
+                            <li><strong>DoS:</strong> Um atacante envia milhões de requisições</li>
+                            <li><strong>DDoS:</strong> Distribuído - milhares de PCs zumbis atacam simultaneamente</li>
+                        </ul>
+
+                        <p><strong>Tipos comuns:</strong></p>
+                        <ul>
+                            <li><strong>SYN Flood:</strong> Envia SYN mas nunca completa handshake (esgota tabela de conexões)</li>
+                            <li><strong>HTTP Flood:</strong> Requisições HTTP legítimas em volume enorme</li>
+                            <li><strong>UDP Flood:</strong> Envia pacotes UDP massivos</li>
+                        </ul>
+
+                        <p><strong>Defesa:</strong></p>
+                        <ul>
+                            <li>Rate limiting (limitar requisições por IP)</li>
+                            <li>CDN (Cloudflare, AWS Shield)</li>
+                            <li>Filtros de firewall</li>
+                        </ul>
+                    </div>
+
+                    <div class="comparison-card" style="border-color: #e67e22;">
+                        <h4>🎭 Spoofing - Falsificação de Identidade</h4>
+                        <p><strong>Objetivo:</strong> Fingir ser outro dispositivo/pessoa</p>
+
+                        <p><strong>Tipos:</strong></p>
+                        <ul>
+                            <li><strong>IP Spoofing:</strong> Falsificar endereço IP de origem
+                                <ul>
+                                    <li>Usar em ataques DDoS (esconder origem real)</li>
+                                    <li>Bypass de filtros baseados em IP</li>
+                                </ul>
+                            </li>
+                            <li><strong>ARP Spoofing:</strong> Envenenar cache ARP
+                                <ul>
+                                    <li>Fazer vítima enviar tráfego pro atacante ao invés do gateway</li>
+                                    <li>Man-in-the-middle na rede local</li>
+                                </ul>
+                            </li>
+                            <li><strong>DNS Spoofing:</strong> Responder queries DNS com IP falso
+                                <ul>
+                                    <li>Redirecionar www.banco.com para site falso</li>
+                                </ul>
+                            </li>
+                        </ul>
+
+                        <p><strong>Defesa:</strong></p>
+                        <ul>
+                            <li>Validação de origem (ingress filtering)</li>
+                            <li>ARP estático ou DAI (Dynamic ARP Inspection)</li>
+                            <li>DNSSEC (DNS seguro com assinaturas)</li>
+                        </ul>
+                    </div>
+
+                    <div class="comparison-card" style="border-color: #9b59b6;">
+                        <h4>🕵️ Man-in-the-Middle (MitM)</h4>
+                        <p><strong>Objetivo:</strong> Interceptar e potencialmente modificar comunicação entre duas partes</p>
+
+                        <p><strong>Como funciona:</strong></p>
+                        <pre><code>Vítima A ←→ Atacante ←→ Vítima B
+         (pensa que fala com B)  (pensa que fala com A)
+
+Atacante vê/modifica TUDO!</code></pre>
+
+                        <p><strong>Técnicas:</strong></p>
+                        <ul>
+                            <li>ARP Spoofing na LAN</li>
+                            <li>Rogue Wi-Fi (Wi-Fi falso "FREE WIFI")</li>
+                            <li>DNS Hijacking</li>
+                            <li>SSL Stripping (forçar HTTP ao invés de HTTPS)</li>
+                        </ul>
+
+                        <p><strong>Defesa:</strong></p>
+                        <ul>
+                            <li><strong>HTTPS obrigatório</strong> (HSTS)</li>
+                            <li>VPN em redes públicas</li>
+                            <li>Verificar certificado SSL</li>
+                            <li>Não conectar em Wi-Fi público sem proteção</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="subtitle">🌐 VPN: Túnel Seguro Pela Internet</div>
+
+                <div class="concept-box">
+                    <h3>O Que É Uma VPN?</h3>
+                    <p><strong>VPN (Virtual Private Network)</strong> cria um <strong>túnel criptografado</strong> através da internet, conectando você a uma rede remota como se estivesse fisicamente lá.</p>
+
+                    <p><strong>Como funciona:</strong></p>
+                    <ol>
+                        <li>Seu PC conecta ao servidor VPN</li>
+                        <li>Todo tráfego é <strong>criptografado</strong> antes de sair do PC</li>
+                        <li>Servidor VPN decifra e envia para destino final</li>
+                        <li>Resposta volta pelo mesmo túnel criptografado</li>
+                    </ol>
+
+                    <p><strong>Usos:</strong></p>
+                    <ul>
+                        <li>🏢 <strong>Trabalho remoto:</strong> Acessar rede da empresa com segurança</li>
+                        <li>🔒 <strong>Wi-Fi público:</strong> Proteger dados em cafés, aeroportos</li>
+                        <li>🌍 <strong>Bypass geográfico:</strong> Acessar conteúdo de outro país</li>
+                        <li>🕵️ <strong>Privacidade:</strong> ISP não vê seus acessos (vê apenas conexão VPN)</li>
+                    </ul>
+
+                    <p><strong>Protocolos VPN comuns:</strong></p>
+                    <ul>
+                        <li><strong>OpenVPN:</strong> Open source, seguro, flexível</li>
+                        <li><strong>WireGuard:</strong> Moderno, rápido, código simples</li>
+                        <li><strong>IPSec:</strong> Padrão corporativo, complexo</li>
+                        <li><strong>L2TP/IPSec:</strong> Compatível, médio desempenho</li>
+                    </ul>
+                </div>
+
+                <div class="example">
+                    <span class="example-title">📖 Exemplo: Tráfego Sem VPN vs Com VPN</span>
+
+                    <p><strong>Sem VPN (Wi-Fi do café):</strong></p>
+                    <pre><code>Seu PC → Wi-Fi Café → ISP → www.banco.com
+         ↑
+    Espias podem ver:
+    - Que você acessou www.banco.com
+    - Se for HTTP, veem TUDO (senha, saldo, etc.)
+    - Se for HTTPS, veem apenas "acessou banco.com" (conteúdo cifrado)</code></pre>
+
+                    <p><strong>Com VPN:</strong></p>
+                    <pre><code>Seu PC → [Túnel VPN Criptografado] → Servidor VPN → www.banco.com
+         ↑
+    Espias veem:
+    - Conexão para servidor VPN (IP: 200.100.50.1)
+    - Lixo binário criptografado (AES-256)
+    - NÃO sabem que você acessou banco.com
+    - NÃO sabem o conteúdo
+
+Do ponto de vista do banco:
+    - Requisição vem do IP do servidor VPN
+    - Não sabem seu IP real</code></pre>
+
+                    <p><strong>✅ Benefícios:</strong></p>
+                    <ul>
+                        <li>Wi-Fi do café não vê seus sites</li>
+                        <li>ISP não vê seus sites</li>
+                        <li>Sites não veem seu IP real</li>
+                        <li>Proteção contra MitM</li>
+                    </ul>
+                </div>
+
+                <div class="warning">
+                    <span class="warning-title">⚠️ VPN NÃO É Anonimato Total</span>
+                    <ul>
+                        <li>❌ <strong>Provedor VPN vê tudo:</strong> Você troca confiança do ISP pelo provedor VPN</li>
+                        <li>❌ <strong>Websites ainda te rastreiam:</strong> Cookies, fingerprinting, login</li>
+                        <li>❌ <strong>DNS Leaks:</strong> Se mal configurado, DNS pode vazar</li>
+                        <li>❌ <strong>VPNs grátis:</strong> Geralmente vendem seus dados ou injetam ads</li>
+                        <li>✅ <strong>Use VPN confiável:</strong> ProtonVPN, Mullvad, IVPN (no-logs policy)</li>
+                    </ul>
+                </div>
+
+                <div class="summary-box" style="margin: 3em 0;">
+                    <h3 style="text-align: center;">🧠 Lições-Chave de Segurança em Redes</h3>
+                    <ul>
+                        <li><strong>Firewall:</strong> Bloqueie tudo por padrão, permita apenas o necessário (whitelist)</li>
+                        <li><strong>Criptografia simétrica:</strong> Rápida, mesma chave (AES para dados)</li>
+                        <li><strong>Criptografia assimétrica:</strong> Chave pública + privada (RSA para handshake)</li>
+                        <li><strong>HTTPS:</strong> RSA para trocar chave, AES para dados (híbrido)</li>
+                        <li><strong>DoS/DDoS:</strong> Sobrecarga de tráfego → usar CDN, rate limiting</li>
+                        <li><strong>Spoofing:</strong> Falsificação de identidade → validar origem, usar DNSSEC</li>
+                        <li><strong>Man-in-the-Middle:</strong> Interceptação → sempre HTTPS, VPN em Wi-Fi público</li>
+                        <li><strong>VPN:</strong> Túnel criptografado que esconde seu tráfego do ISP e rede local</li>
+                        <li><strong>Defesa em profundidade:</strong> Múltiplas camadas de segurança (firewall + criptografia + autenticação + monitoramento)</li>
+                    </ul>
+                </div>
+            </section>
+<section id="pratica">
+                <h2>🎯 Exercícios Práticos: Teste Seus Conhecimentos</h2>
+
+                <div class="concept-box">
+                    <h3>Como Usar Esta Seção</h3>
+                    <p>Esta seção contém <strong>exercícios práticos</strong> dos conceitos mais cobrados em provas de redes. Tente resolver cada exercício <strong>antes</strong> de ver a resposta!</p>
+                </div>
+
+                <div class="subtitle">🔢 Exercícios de Subnetting</div>
+
+                <div class="example">
+                    <span class="example-title">📖 Exercício 1: Subnetting Básico</span>
+
+                    <p><strong>Questão:</strong> Você recebeu a rede <code>192.168.10.0/24</code> e precisa criar <strong>4 sub-redes</strong> com o máximo de hosts possível em cada uma. Calcule:</p>
+                    <ol>
+                        <li>Nova máscara de sub-rede</li>
+                        <li>Endereço de rede de cada sub-rede</li>
+                        <li>Faixa de IPs válidos para hosts em cada sub-rede</li>
+                        <li>Endereço de broadcast de cada sub-rede</li>
+                    </ol>
+
+                    <details>
+                        <summary><strong>🔍 Clique para ver a solução</strong></summary>
+
+                        <p><strong>Passo 1: Calcular bits necessários</strong></p>
+                        <pre><code>Preciso de 4 sub-redes: 2² = 4
+Devo emprestar 2 bits da parte de host</code></pre>
+
+                        <p><strong>Passo 2: Nova máscara</strong></p>
+                        <pre><code>Original: /24 = 255.255.255.00000000
+Emprestar 2 bits: /26 = 255.255.255.11000000 = 255.255.255.192</code></pre>
+
+                        <p><strong>Passo 3: Hosts por sub-rede</strong></p>
+                        <pre><code>Bits para hosts: 32 - 26 = 6 bits
+Hosts válidos: 2⁶ - 2 = 62 hosts por sub-rede</code></pre>
+
+                        <p><strong>Passo 4: As 4 sub-redes</strong></p>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Sub-rede</th>
+                                    <th>Endereço de Rede</th>
+                                    <th>Primeiro Host</th>
+                                    <th>Último Host</th>
+                                    <th>Broadcast</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>192.168.10.0/26</td>
+                                    <td>192.168.10.1</td>
+                                    <td>192.168.10.62</td>
+                                    <td>192.168.10.63</td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>192.168.10.64/26</td>
+                                    <td>192.168.10.65</td>
+                                    <td>192.168.10.126</td>
+                                    <td>192.168.10.127</td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>192.168.10.128/26</td>
+                                    <td>192.168.10.129</td>
+                                    <td>192.168.10.190</td>
+                                    <td>192.168.10.191</td>
+                                </tr>
+                                <tr>
+                                    <td>4</td>
+                                    <td>192.168.10.192/26</td>
+                                    <td>192.168.10.193</td>
+                                    <td>192.168.10.254</td>
+                                    <td>192.168.10.255</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <p><strong>✅ Resposta final:</strong> Nova máscara /26 (255.255.255.192), 4 sub-redes com 62 hosts cada</p>
+                    </details>
+                </div>
+
+                <div class="example">
+                    <span class="example-title">📖 Exercício 2: VLSM (Variable Length Subnet Mask)</span>
+
+                    <p><strong>Questão:</strong> Você tem a rede <code>172.16.0.0/16</code> e precisa criar sub-redes para:</p>
+                    <ul>
+                        <li>Departamento A: 500 hosts</li>
+                        <li>Departamento B: 250 hosts</li>
+                        <li>Departamento C: 120 hosts</li>
+                        <li>Link ponto-a-ponto entre roteadores: 2 hosts</li>
+                    </ul>
+                    <p>Calcule a máscara e faixa de IPs para cada sub-rede, desperdiçando o mínimo de IPs possível.</p>
+
+                    <details>
+                        <summary><strong>🔍 Clique para ver a solução</strong></summary>
+
+                        <p><strong>Estratégia: Começar pela maior sub-rede</strong></p>
+
+                        <p><strong>Departamento A (500 hosts):</strong></p>
+                        <pre><code>Preciso de pelo menos 500 hosts válidos
+2⁹ - 2 = 510 hosts ✅ (sobram 10)
+Máscara: /23 (32 - 9 = 23)
+Rede: 172.16.0.0/23
+Range: 172.16.0.1 - 172.16.1.254
+Broadcast: 172.16.1.255</code></pre>
+
+                        <p><strong>Departamento B (250 hosts):</strong></p>
+                        <pre><code>Preciso de pelo menos 250 hosts
+2⁸ - 2 = 254 hosts ✅
+Máscara: /24
+Rede: 172.16.2.0/24 (próxima rede disponível)
+Range: 172.16.2.1 - 172.16.2.254
+Broadcast: 172.16.2.255</code></pre>
+
+                        <p><strong>Departamento C (120 hosts):</strong></p>
+                        <pre><code>Preciso de pelo menos 120 hosts
+2⁷ - 2 = 126 hosts ✅
+Máscara: /25
+Rede: 172.16.3.0/25
+Range: 172.16.3.1 - 172.16.3.126
+Broadcast: 172.16.3.127</code></pre>
+
+                        <p><strong>Link Ponto-a-Ponto (2 hosts):</strong></p>
+                        <pre><code>Preciso de exatamente 2 hosts
+2² - 2 = 2 hosts ✅
+Máscara: /30
+Rede: 172.16.3.128/30
+Range: 172.16.3.129 - 172.16.3.130
+Broadcast: 172.16.3.131</code></pre>
+
+                        <p><strong>✅ Resumo:</strong></p>
+                        <ul>
+                            <li>Depto A: 172.16.0.0/23 (510 hosts)</li>
+                            <li>Depto B: 172.16.2.0/24 (254 hosts)</li>
+                            <li>Depto C: 172.16.3.0/25 (126 hosts)</li>
+                            <li>Link: 172.16.3.128/30 (2 hosts)</li>
+                        </ul>
+                    </details>
+                </div>
+
+                <div class="subtitle">🔍 Exercícios de Diagnóstico</div>
+
+                <div class="example">
+                    <span class="example-title">📖 Exercício 3: Troubleshooting - Sem Internet</span>
+
+                    <p><strong>Cenário:</strong> Um usuário reclama que não consegue acessar a internet. Você executa os seguintes comandos:</p>
+
+                    <pre><code>C:\> ipconfig
+
+Adaptador Ethernet:
+   IPv4 Address. . . . : 192.168.1.50
+   Subnet Mask . . . . : 255.255.255.0
+   Default Gateway . . : 192.168.1.1
+   DNS Servers . . . . : 8.8.8.8
+
+C:\> ping 127.0.0.1
+✅ Sucesso (tempo<1ms)
+
+C:\> ping 192.168.1.1
+❌ Request timeout
+
+C:\> ping 8.8.8.8
+❌ Request timeout</code></pre>
+
+                    <p><strong>Questão:</strong> Qual é o problema e como você resolveria?</p>
+
+                    <details>
+                        <summary><strong>🔍 Clique para ver a solução</strong></summary>
+
+                        <p><strong>Análise:</strong></p>
+                        <ul>
+                            <li>✅ <code>ping 127.0.0.1</code> OK → Pilha TCP/IP funcionando</li>
+                            <li>✅ IP, máscara, gateway, DNS configurados</li>
+                            <li>❌ <code>ping 192.168.1.1</code> FALHA → Não alcança gateway local</li>
+                        </ul>
+
+                        <p><strong>🔴 Problema identificado:</strong> Camada 1 ou 2 (Física ou Enlace)</p>
+
+                        <p><strong>Possíveis causas:</strong></p>
+                        <ol>
+                            <li><strong>Cabo desconectado</strong> (Camada 1)</li>
+                            <li><strong>Cabo defeituoso</strong> (Camada 1)</li>
+                            <li><strong>Interface de rede desabilitada</strong></li>
+                            <li><strong>Switch com problema</strong></li>
+                            <li><strong>Firewall bloqueando tudo</strong> (improvável, pois bloquearia só ICMP seria estranho)</li>
+                        </ol>
+
+                        <p><strong>✅ Passos de resolução:</strong></p>
+                        <pre><code>1. Verificar fisicamente: cabo conectado? LED da placa de rede aceso?
+2. ipconfig /all → Interface está "Media disconnected"?
+3. Trocar cabo de rede
+4. Testar em outra porta do switch
+5. Verificar drivers da placa de rede</code></pre>
+
+                        <p><strong>Conclusão:</strong> Problema na <strong>Camada Física</strong> (cabo ou hardware)</p>
+                    </details>
+                </div>
+
+                <div class="example">
+                    <span class="example-title">📖 Exercício 4: Troubleshooting - DNS</span>
+
+                    <p><strong>Cenário:</strong> Usuário consegue acessar <code>8.8.8.8</code> mas não <code>www.google.com</code></p>
+
+                    <pre><code>C:\> ping 8.8.8.8
+✅ Resposta de 8.8.8.8: tempo=15ms
+
+C:\> ping www.google.com
+❌ Ping request could not find host www.google.com
+
+C:\> ipconfig /all
+DNS Servers . . . . : 192.168.1.10
+
+C:\> nslookup www.google.com 192.168.1.10
+❌ Server failed (SERVFAIL)
+
+C:\> nslookup www.google.com 8.8.8.8
+✅ Address: 142.251.128.100</code></pre>
+
+                    <p><strong>Questão:</strong> Qual é o problema?</p>
+
+                    <details>
+                        <summary><strong>🔍 Clique para ver a solução</strong></summary>
+
+                        <p><strong>Análise:</strong></p>
+                        <ul>
+                            <li>✅ Conectividade IP OK (ping 8.8.8.8 funciona)</li>
+                            <li>❌ Resolução DNS falha com servidor local (192.168.1.10)</li>
+                            <li>✅ Resolução DNS funciona com 8.8.8.8</li>
+                        </ul>
+
+                        <p><strong>🔴 Problema: Servidor DNS local (192.168.1.10) está com problemas</strong></p>
+
+                        <p><strong>✅ Soluções:</strong></p>
+                        <ol>
+                            <li><strong>Temporária:</strong> Trocar DNS para 8.8.8.8
+                                <pre><code>netsh interface ipv4 set dns "Ethernet" static 8.8.8.8</code></pre>
+                            </li>
+                            <li><strong>Permanente:</strong> Investigar servidor DNS local
+                                <ul>
+                                    <li>Servidor DNS está online?</li>
+                                    <li>Serviço DNS está rodando?</li>
+                                    <li>Firewall bloqueando porta 53?</li>
+                                    <li>Servidor DNS consegue alcançar internet?</li>
+                                </ul>
+                            </li>
+                        </ol>
+                    </details>
+                </div>
+
+                <div class="subtitle">🧩 Questões Conceituais</div>
+
+                <div class="example">
+                    <span class="example-title">📖 Exercício 5: TCP vs UDP</span>
+
+                    <p><strong>Questão:</strong> Para cada aplicação abaixo, indique se deve usar <strong>TCP</strong> ou <strong>UDP</strong> e justifique:</p>
+                    <ol>
+                        <li>Streaming de vídeo ao vivo (YouTube Live)</li>
+                        <li>Download de arquivo grande (FTP)</li>
+                        <li>Jogo online multiplayer (CS:GO)</li>
+                        <li>E-mail (SMTP)</li>
+                        <li>Chamada de vídeo (Zoom)</li>
+                        <li>Transferência bancária</li>
+                    </ol>
+
+                    <details>
+                        <summary><strong>🔍 Clique para ver a solução</strong></summary>
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Aplicação</th>
+                                    <th>Protocolo</th>
+                                    <th>Justificativa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>YouTube Live</td>
+                                    <td><strong>UDP</strong></td>
+                                    <td>Tempo real mais importante que perda. Melhor ter glitch que pausar.</td>
+                                </tr>
+                                <tr>
+                                    <td>FTP</td>
+                                    <td><strong>TCP</strong></td>
+                                    <td>Arquivo precisa chegar completo e sem erros. Pode esperar.</td>
+                                </tr>
+                                <tr>
+                                    <td>CS:GO</td>
+                                    <td><strong>UDP</strong></td>
+                                    <td>Latência crítica. Melhor perder 1 frame que ter lag.</td>
+                                </tr>
+                                <tr>
+                                    <td>SMTP</td>
+                                    <td><strong>TCP</strong></td>
+                                    <td>E-mail precisa chegar completo e confiável.</td>
+                                </tr>
+                                <tr>
+                                    <td>Zoom</td>
+                                    <td><strong>UDP</strong></td>
+                                    <td>Áudio/vídeo em tempo real. Prioridade é baixa latência.</td>
+                                </tr>
+                                <tr>
+                                    <td>Transferência bancária</td>
+                                    <td><strong>TCP</strong></td>
+                                    <td>Dados financeiros críticos. ZERO tolerância a erros.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <p><strong>💡 Regra geral:</strong></p>
+                        <ul>
+                            <li><strong>TCP:</strong> Dados críticos que não podem ter erros</li>
+                            <li><strong>UDP:</strong> Tempo real onde latência &gt; confiabilidade</li>
+                        </ul>
+                    </details>
+                </div>
+
+                <div class="example">
+                    <span class="example-title">📖 Exercício 6: Camadas OSI</span>
+
+                    <p><strong>Questão:</strong> Em qual camada OSI cada problema abaixo ocorre?</p>
+                    <ol>
+                        <li>Cabo Ethernet desconectado</li>
+                        <li>Porta 80 bloqueada por firewall</li>
+                        <li>IP duplicado na rede</li>
+                        <li>Navegador não consegue exibir HTML</li>
+                        <li>Switch não sabe em qual porta está um MAC</li>
+                        <li>Pacote descartado porque TTL=0</li>
+                        <li>Handshake TCP falhou (SYN-ACK não chegou)</li>
+                    </ol>
+
+                    <details>
+                        <summary><strong>🔍 Clique para ver a solução</strong></summary>
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Problema</th>
+                                    <th>Camada</th>
+                                    <th>Explicação</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Cabo desconectado</td>
+                                    <td><strong>1 - Física</strong></td>
+                                    <td>Meio físico de transmissão</td>
+                                </tr>
+                                <tr>
+                                    <td>Porta 80 bloqueada</td>
+                                    <td><strong>4 - Transporte</strong></td>
+                                    <td>Portas são da Camada de Transporte</td>
+                                </tr>
+                                <tr>
+                                    <td>IP duplicado</td>
+                                    <td><strong>3 - Rede</strong></td>
+                                    <td>IP é endereçamento da Camada de Rede</td>
+                                </tr>
+                                <tr>
+                                    <td>Navegador não exibe HTML</td>
+                                    <td><strong>7 - Aplicação</strong></td>
+                                    <td>Renderização/interpretação de conteúdo</td>
+                                </tr>
+                                <tr>
+                                    <td>Switch não sabe MAC</td>
+                                    <td><strong>2 - Enlace</strong></td>
+                                    <td>Switch e MAC são Camada de Enlace</td>
+                                </tr>
+                                <tr>
+                                    <td>TTL=0</td>
+                                    <td><strong>3 - Rede</strong></td>
+                                    <td>TTL está no cabeçalho IP (Camada 3)</td>
+                                </tr>
+                                <tr>
+                                    <td>Handshake TCP falhou</td>
+                                    <td><strong>4 - Transporte</strong></td>
+                                    <td>TCP handshake é Camada de Transporte</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </details>
+                </div>
+
+                <div class="tip">
+                    <span class="tip-title">💡 Dicas Para a Prova</span>
+                    <ul>
+                        <li>✅ <strong>Subnetting:</strong> Pratique MUITO cálculo binário e conversões</li>
+                        <li>✅ <strong>Diagnóstico:</strong> Sempre teste das camadas inferiores para superiores</li>
+                        <li>✅ <strong>Portas:</strong> Decore as principais (20/21 FTP, 22 SSH, 25 SMTP, 53 DNS, 80 HTTP, 443 HTTPS)</li>
+                        <li>✅ <strong>TCP vs UDP:</strong> Entenda QUANDO usar cada um, não só as diferenças</li>
+                        <li>✅ <strong>Comandos:</strong> Saiba interpretar saída de ipconfig, ping, tracert, netstat, nslookup</li>
+                        <li>✅ <strong>Segurança:</strong> Tipos de ataque (DoS, Spoofing, MitM) e defesas básicas</li>
+                        <li>✅ <strong>Camadas OSI:</strong> Saiba identificar em qual camada cada protocolo/problema está</li>
+                    </ul>
+                </div>
+
+                <div class="summary-box" style="margin: 3em 0;">
+                    <h3 style="text-align: center;">🎯 Checklist Final Para a Prova</h3>
+                    <ul>
+                        <li>☑️ Sei calcular subnetting (máscaras, hosts, faixas de IP)</li>
+                        <li>☑️ Conheço as 7 camadas OSI e o que cada uma faz</li>
+                        <li>☑️ Sei a diferença entre MAC e IP</li>
+                        <li>☑️ Entendo como funciona ARP (IP → MAC)</li>
+                        <li>☑️ Sei a diferença entre Switch e Roteador</li>
+                        <li>☑️ Conheço TCP handshake (SYN, SYN-ACK, ACK)</li>
+                        <li>☑️ Sei quando usar TCP vs UDP</li>
+                        <li>☑️ Conheço portas principais (22, 53, 80, 443, etc.)</li>
+                        <li>☑️ Sei diagnosticar problemas com ping, tracert, ipconfig, nslookup</li>
+                        <li>☑️ Entendo NAT e por que ele existe</li>
+                        <li>☑️ Conheço tipos de ataque (DoS, Spoofing, MitM) e defesas</li>
+                        <li>☑️ Sei como funciona DNS (hierarquia: Root → TLD → Authoritative)</li>
+                        <li>☑️ Entendo HTTP status codes (200, 404, 500, etc.)</li>
+                    </ul>
+                </div>
+            </section>

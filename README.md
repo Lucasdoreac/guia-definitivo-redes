@@ -8,8 +8,17 @@ O site é publicado automaticamente por meio do GitHub Pages a partir da branch 
 
 ## Estrutura
 
-- `index.html`: página principal do guia.
+- `index.html`: estrutura principal da página.
+- `assets/conteudo-*.html`: conteúdo dividido em partes carregadas pela página.
+- `assets/style.css` e `assets/app.js`: apresentação e carregamento do guia.
 
 ## Desenvolvimento local
 
-Abra o arquivo `index.html` diretamente no navegador ou sirva-o com qualquer servidor HTTP estático para testar as alterações.
+Como o conteúdo é carregado de um arquivo separado, use um servidor HTTP
+estático na pasta do projeto. Por exemplo, com Python:
+
+```bash
+python3 -m http.server 8000
+```
+
+Depois, acesse `http://localhost:8000` no navegador.

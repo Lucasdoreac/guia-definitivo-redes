@@ -1,0 +1,767 @@
+<section id="diagnostico">
+                <h2>🔍 Diagnóstico de Redes: Ferramentas Essenciais para Resolver Problemas</h2>
+
+                <div class="concept-box">
+                    <h3>A Metodologia do Diagnóstico de Redes</h3>
+                    <p>Diagnosticar problemas de rede é como ser um detetive: você precisa seguir pistas, eliminar suspeitos e testar hipóteses de forma metódica. A chave é entender <strong>qual camada OSI está falhando</strong> e usar a ferramenta certa para investigar.</p>
+
+                    <p><strong>Princípio fundamental:</strong> Sempre teste das <strong>camadas inferiores para as superiores</strong>. Não adianta testar DNS (Camada 7) se você nem tem conectividade IP (Camada 3)!</p>
+                </div>
+
+                <div class="subtitle">
+                    🎯 A Ordem de Ouro do Diagnóstico
+                </div>
+
+                <div class="journey-step" style="border-left-color: #27ae60;">
+                    <span class="journey-step-number" style="background: linear-gradient(135deg, #27ae60, #229954);">1</span>
+                    <strong>Verificar Configuração Local</strong>
+                    <p><strong>Situação:</strong> "Não consigo acessar nada na internet. Nenhum site abre."</p>
+                    <p><strong>Primeira pergunta:</strong> Meu computador tem configuração de rede válida?</p>
+                </div>
+
+                <div class="protocol-card">
+                    <div class="protocol-header">
+                        <span class="protocol-name">ipconfig / ifconfig / ip addr</span>
+                        <span class="protocol-layer">Camada 3 (Rede)</span>
+                    </div>
+
+                    <p><strong>O que faz:</strong> Mostra a configuração de rede das suas interfaces (placa de rede, Wi-Fi, etc.)</p>
+
+                    <p><strong>Comandos:</strong></p>
+                    <pre><code># Windows
+ipconfig                    # Configuração básica
+ipconfig /all              # Configuração detalhada
+ipconfig /release          # Libera IP obtido via DHCP
+ipconfig /renew            # Renova IP via DHCP
+ipconfig /flushdns         # Limpa cache DNS local
+
+# Linux/Mac (legado)
+ifconfig                   # Mostra interfaces
+ifconfig eth0 down         # Desativa interface
+ifconfig eth0 up           # Ativa interface
+
+# Linux (moderno - recomendado)
+ip addr show               # Mostra todos os IPs
+ip addr show eth0          # IP de uma interface específica
+ip link show               # Status das interfaces
+ip link set eth0 up        # Ativa interface</code></pre>
+
+                    <div class="example">
+                        <span class="example-title">📖 Exemplo Real: Sem Internet Após Conexão com Wi-Fi</span>
+                        <p><strong>Problema:</strong> Você conectou no Wi-Fi "Café Coworking" mas não consegue acessar nada.</p>
+
+                        <p><strong>Diagnóstico passo a passo:</strong></p>
+                        <pre><code>C:\> ipconfig /all
+
+Adaptador de Rede Sem Fio Wi-Fi:
+   Endereço IPv4. . . . . . . . . : 169.254.89.123
+   Máscara de Sub-rede. . . . . . : 255.255.0.0
+   Gateway Padrão . . . . . . . . : (vazio)
+   Servidor DNS . . . . . . . . . : (vazio)</code></pre>
+
+                        <p><strong>🔴 Problema identificado:</strong></p>
+                        <ul>
+                            <li><strong>IP 169.254.x.x</strong> = IP APIPA (Automatic Private IP Addressing)</li>
+                            <li>Isso significa: <strong>O DHCP NÃO respondeu!</strong></li>
+                            <li>Gateway vazio = Não tem rota para internet</li>
+                            <li>DNS vazio = Mesmo que tivesse conectividade, não resolveria nomes</li>
+                        </ul>
+
+                        <p><strong>✅ Solução:</strong></p>
+                        <pre><code>C:\> ipconfig /release    # Libera o IP inválido
+C:\> ipconfig /renew      # Tenta obter novo IP do DHCP
+
+# Agora deve aparecer:
+Endereço IPv4. . . . . . . . . : 192.168.0.45
+Gateway Padrão . . . . . . . . : 192.168.0.1
+Servidor DNS . . . . . . . . . : 8.8.8.8</code></pre>
+
+                        <p><strong>Por que aconteceu?</strong> O roteador do café pode estar sobrecarregado ou com pool de IPs esgotado. Renovar força uma nova tentativa.</p>
+                    </div>
+
+                    <div class="warning">
+                        <span class="warning-title">⚠️ O Que Observar no ipconfig</span>
+                        <ul>
+                            <li><strong>IP 0.0.0.0:</strong> Interface sem IP atribuído</li>
+                            <li><strong>IP 169.254.x.x:</strong> DHCP falhou, IP auto-atribuído (APIPA) - SEM conectividade!</li>
+                            <li><strong>IP 127.0.0.1:</strong> Loopback (localhost) - apenas para testes locais</li>
+                            <li><strong>Gateway vazio:</strong> Não consegue sair da rede local</li>
+                            <li><strong>DNS vazio:</strong> Não resolve nomes (www.google.com → IP)</li>
+                            <li><strong>Máscara errada:</strong> Pode impedir comunicação na rede local</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="journey-step" style="border-left-color: #3498db;">
+                    <span class="journey-step-number" style="background: linear-gradient(135deg, #3498db, #2980b9);">2</span>
+                    <strong>Testar Conectividade Básica</strong>
+                    <p><strong>Situação:</strong> "Tenho IP, gateway e DNS configurados. Mas ainda não acesso a internet."</p>
+                    <p><strong>Segunda pergunta:</strong> Consigo me comunicar com outros dispositivos?</p>
+                </div>
+
+                <div class="protocol-card">
+                    <div class="protocol-header">
+                        <span class="protocol-name">ping</span>
+                        <span class="protocol-layer">Camada 3 (ICMP)</span>
+                    </div>
+
+                    <p><strong>O que faz:</strong> Envia pacotes ICMP Echo Request e aguarda Echo Reply. Testa se um host está alcançável e mede a latência (tempo de resposta).</p>
+
+                    <p><strong>Comandos:</strong></p>
+                    <pre><code># Ping básico (infinito no Windows, 4 no Linux/Mac por padrão)
+ping 8.8.8.8
+ping www.google.com
+
+# Windows - limitar a 4 pacotes
+ping -n 4 8.8.8.8
+
+# Linux/Mac - limitar a 4 pacotes
+ping -c 4 8.8.8.8
+
+# Ping contínuo (útil para monitorar conexão)
+ping -t 8.8.8.8          # Windows (Ctrl+C para parar)
+ping 8.8.8.8             # Linux/Mac (Ctrl+C para parar)
+
+# Ping com tamanho customizado (testar MTU)
+ping -l 1472 8.8.8.8     # Windows
+ping -s 1472 8.8.8.8     # Linux/Mac</code></pre>
+
+                    <div class="example">
+                        <span class="example-title">📖 Exemplo Real: Diagnóstico em Camadas</span>
+                        <p><strong>Problema:</strong> "Não consigo acessar www.google.com no navegador."</p>
+
+                        <p><strong>Teste 1 - Interface local funciona?</strong></p>
+                        <pre><code>C:\> ping 127.0.0.1
+Resposta de 127.0.0.1: bytes=32 tempo<1ms TTL=128
+✅ Interface loopback OK (pilha TCP/IP está funcionando)</code></pre>
+
+                        <p><strong>Teste 2 - Consigo alcançar o gateway (meu roteador)?</strong></p>
+                        <pre><code>C:\> ipconfig | findstr "Gateway"
+Gateway Padrão . . . . . . . . : 192.168.1.1
+
+C:\> ping 192.168.1.1
+Resposta de 192.168.1.1: bytes=32 tempo=2ms TTL=64
+✅ Gateway alcançável (Camada 2 e 3 OK na rede local)</code></pre>
+
+                        <p><strong>Teste 3 - Consigo alcançar a internet (DNS público)?</strong></p>
+                        <pre><code>C:\> ping 8.8.8.8
+Esgotado o tempo limite do pedido.
+Esgotado o tempo limite do pedido.
+🔴 FALHA - Não consigo sair da rede local!</code></pre>
+
+                        <p><strong>🔴 Problema identificado:</strong></p>
+                        <ul>
+                            <li>Interface local: ✅ OK</li>
+                            <li>Gateway local: ✅ OK</li>
+                            <li>Internet: ❌ FALHA</li>
+                        </ul>
+
+                        <p><strong>Conclusão:</strong> O problema está no roteador ou na conexão do roteador com o ISP. Não é problema do seu computador.</p>
+
+                        <p><strong>✅ Próximos passos:</strong></p>
+                        <ul>
+                            <li>Reiniciar o roteador</li>
+                            <li>Verificar se o cabo WAN do roteador está conectado</li>
+                            <li>Contatar o provedor de internet (ISP)</li>
+                        </ul>
+                    </div>
+
+                    <div class="tip">
+                        <span class="tip-title">💡 Interpretando Respostas do Ping</span>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Mensagem</th>
+                                    <th>Significado</th>
+                                    <th>Provável causa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>bytes=32 tempo=5ms</code></td>
+                                    <td>✅ Sucesso!</td>
+                                    <td>Conectividade OK</td>
+                                </tr>
+                                <tr>
+                                    <td><code>Request timeout</code></td>
+                                    <td>❌ Sem resposta</td>
+                                    <td>Firewall bloqueando, host offline, ou sem rota</td>
+                                </tr>
+                                <tr>
+                                    <td><code>Destination host unreachable</code></td>
+                                    <td>❌ Inalcançável</td>
+                                    <td>Sem rota na tabela de roteamento</td>
+                                </tr>
+                                <tr>
+                                    <td><code>TTL expired in transit</code></td>
+                                    <td>⚠️ TTL zerou</td>
+                                    <td>Loop de roteamento ou rota muito longa</td>
+                                </tr>
+                                <tr>
+                                    <td><code>tempo>200ms</code></td>
+                                    <td>⚠️ Alta latência</td>
+                                    <td>Rede congestionada ou link lento</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="analogy">
+                        <span class="analogy-title">🎯 Analogia: Ping é Como Gritar em Uma Caverna</span>
+                        <p>Quando você faz <code>ping 8.8.8.8</code>, é como gritar "Olá!" em uma caverna e esperar o eco voltar.</p>
+                        <ul>
+                            <li><strong>Eco volta rápido (5ms):</strong> Caverna pequena, perto de você</li>
+                            <li><strong>Eco demora (200ms):</strong> Caverna enorme, longe</li>
+                            <li><strong>Eco não volta:</strong> Ou não tem caverna (host offline), ou tem uma parede absorvente (firewall bloqueando ICMP)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="journey-step" style="border-left-color: #9b59b6;">
+                    <span class="journey-step-number" style="background: linear-gradient(135deg, #9b59b6, #8e44ad);">3</span>
+                    <strong>Rastrear o Caminho na Rede</strong>
+                    <p><strong>Situação:</strong> "Consigo pingar alguns sites, mas outros não. A conexão fica lenta às vezes."</p>
+                    <p><strong>Terceira pergunta:</strong> Onde exatamente está o problema no caminho até o destino?</p>
+                </div>
+
+                <div class="protocol-card">
+                    <div class="protocol-header">
+                        <span class="protocol-name">traceroute / tracert</span>
+                        <span class="protocol-layer">Camada 3 (ICMP/UDP)</span>
+                    </div>
+
+                    <p><strong>O que faz:</strong> Mostra todos os <strong>roteadores (hops)</strong> no caminho entre você e o destino, medindo a latência em cada salto.</p>
+
+                    <p><strong>Como funciona:</strong> Envia pacotes com TTL crescente (1, 2, 3...). Quando TTL chega a 0, o roteador responde "Time Exceeded", revelando sua identidade.</p>
+
+                    <p><strong>Comandos:</strong></p>
+                    <pre><code># Windows
+tracert www.google.com
+tracert -d www.google.com      # Não resolve nomes (mais rápido)
+tracert -h 15 www.google.com   # Limita a 15 hops
+
+# Linux/Mac
+traceroute www.google.com
+traceroute -n www.google.com   # Não resolve nomes
+traceroute -m 15 www.google.com # Limita a 15 hops
+traceroute -I www.google.com   # Usa ICMP (como Windows)</code></pre>
+
+                    <div class="example">
+                        <span class="example-title">📖 Exemplo Real: Site Lento - Onde Está o Gargalo?</span>
+                        <p><strong>Problema:</strong> "www.siteempresarial.com.br demora 10 segundos para carregar, mas www.google.com é instantâneo."</p>
+
+                        <p><strong>Executando traceroute:</strong></p>
+                        <pre><code>C:\> tracert www.siteempresarial.com.br
+
+Rastreando a rota para www.siteempresarial.com.br [200.150.10.50]
+com no máximo 30 saltos:
+
+  1    2 ms    1 ms    2 ms   192.168.1.1           # Seu roteador
+  2    8 ms    7 ms    9 ms   10.0.0.1              # Roteador do ISP
+  3   15 ms   14 ms   16 ms   200.100.5.1           # Backbone ISP
+  4   25 ms   26 ms   24 ms   200.100.10.254        # Conexão inter-ISP
+  5  <strong style="color: #e74c3c;">350 ms  352 ms  349 ms</strong>   200.150.1.1           # 🔴 GARGALO AQUI!
+  6  355 ms  356 ms  354 ms   200.150.10.1          # Rede do site
+  7  360 ms  358 ms  362 ms   200.150.10.50         # Servidor final</code></pre>
+
+                        <p><strong>🔴 Problema identificado:</strong></p>
+                        <ul>
+                            <li>Saltos 1-4: Latência normal (até 26ms)</li>
+                            <li><strong>Salto 5: EXPLOSÃO para 350ms!</strong> Este é o gargalo</li>
+                            <li>Saltos 6-7: Mantém a latência alta (herdada do hop 5)</li>
+                        </ul>
+
+                        <p><strong>Conclusão:</strong> O problema está no <strong>provedor de hospedagem</strong> do site empresarial (hop 5). Não é culpa da sua internet nem do servidor final.</p>
+
+                        <p><strong>✅ Ação:</strong> Comunicar ao dono do site que o provedor de hospedagem dele tem problemas de roteamento/rede.</p>
+                    </div>
+
+                    <div class="example">
+                        <span class="example-title">📖 Outro Exemplo: Conexão Interrompida</span>
+                        <pre><code>C:\> tracert www.siteproblema.com
+
+  1    2 ms    1 ms    2 ms   192.168.1.1
+  2    8 ms    7 ms    9 ms   10.0.0.1
+  3   15 ms   14 ms   16 ms   200.100.5.1
+  4     *        *        *    Esgotado o tempo limite do pedido.
+  5     *        *        *    Esgotado o tempo limite do pedido.
+  6     *        *        *    Esgotado o tempo limite do pedido.</code></pre>
+
+                        <p><strong>🔴 Problema identificado:</strong></p>
+                        <ul>
+                            <li>Hop 3 foi o último roteador que respondeu</li>
+                            <li>A partir do hop 4, nenhuma resposta (* * *)</li>
+                        </ul>
+
+                        <p><strong>Possíveis causas:</strong></p>
+                        <ul>
+                            <li><strong>Firewall:</strong> Roteadores posteriores bloqueiam ICMP (mas pacotes TCP podem passar normalmente)</li>
+                            <li><strong>Roteador offline:</strong> Hop 4 pode estar fora do ar</li>
+                            <li><strong>Rota quebrada:</strong> Não há caminho além do hop 3</li>
+                        </ul>
+
+                        <p><strong>✅ Como diferenciar:</strong></p>
+                        <pre><code># Se ping funciona mas tracert mostra *, é firewall:
+C:\> ping www.siteproblema.com
+Resposta de 200.150.10.50: bytes=32 tempo=45ms
+✅ Site está acessível, apenas roteadores intermediários bloqueiam ICMP</code></pre>
+                    </div>
+
+                    <div class="warning">
+                        <span class="warning-title">⚠️ Interpretando TTL e Distância</span>
+                        <p><strong>TTL (Time To Live)</strong> no ping revela quantos hops faltam:</p>
+                        <ul>
+                            <li><strong>TTL=128:</strong> Sistema Windows, rede local (128 - 128 = 0 hops consumidos)</li>
+                            <li><strong>TTL=64:</strong> Sistema Linux/Mac, rede local</li>
+                            <li><strong>TTL=54:</strong> Google (começou com 64, passou por ~10 roteadores)</li>
+                            <li><strong>TTL=115:</strong> Servidor Windows distante (128 - 13 hops)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="journey-step" style="border-left-color: #e67e22;">
+                    <span class="journey-step-number" style="background: linear-gradient(135deg, #e67e22, #d35400);">4</span>
+                    <strong>Resolver Nomes (DNS)</strong>
+                    <p><strong>Situação:</strong> "Consigo acessar sites por IP (8.8.8.8) mas não por nome (www.google.com)"</p>
+                    <p><strong>Quarta pergunta:</strong> O DNS está funcionando corretamente?</p>
+                </div>
+
+                <div class="protocol-card">
+                    <div class="protocol-header">
+                        <span class="protocol-name">nslookup / dig</span>
+                        <span class="protocol-layer">Camada 7 (DNS)</span>
+                    </div>
+
+                    <p><strong>O que faz:</strong> Consulta servidores DNS para resolver nomes de domínio em endereços IP (e vice-versa).</p>
+
+                    <p><strong>Comandos nslookup:</strong></p>
+                    <pre><code># Consulta DNS básica
+nslookup www.google.com
+
+# Usar servidor DNS específico
+nslookup www.google.com 8.8.8.8
+nslookup www.google.com 1.1.1.1
+
+# Consulta reversa (IP → Nome)
+nslookup 142.251.128.100
+
+# Consultar tipo de registro específico
+nslookup -type=MX google.com      # Servidores de e-mail
+nslookup -type=NS google.com      # Servidores DNS autoritativos
+nslookup -type=A www.google.com   # Endereço IPv4
+nslookup -type=AAAA www.google.com # Endereço IPv6</code></pre>
+
+                    <p><strong>Comandos dig (Linux/Mac - mais poderoso):</strong></p>
+                    <pre><code># Consulta básica (mais detalhada que nslookup)
+dig www.google.com
+
+# Usar servidor DNS específico
+dig @8.8.8.8 www.google.com
+dig @1.1.1.1 www.google.com
+
+# Resposta curta (só o IP)
+dig +short www.google.com
+
+# Consultar tipo específico
+dig MX google.com
+dig NS google.com
+dig AAAA www.google.com
+
+# Trace completo (mostra hierarquia DNS)
+dig +trace www.google.com</code></pre>
+
+                    <div class="example">
+                        <span class="example-title">📖 Exemplo Real: "www.google.com" Não Abre, Mas "8.8.8.8" Funciona</span>
+                        <p><strong>Problema:</strong> Navegador diz "Não foi possível encontrar o servidor" mas ping 8.8.8.8 funciona perfeitamente.</p>
+
+                        <p><strong>Teste 1 - DNS está configurado?</strong></p>
+                        <pre><code>C:\> ipconfig /all | findstr "DNS"
+Servidores DNS. . . . . . . . : (vazio)
+🔴 Não tem servidor DNS configurado!</code></pre>
+
+                        <p><strong>Teste 2 - Tentar resolver manualmente:</strong></p>
+                        <pre><code>C:\> nslookup www.google.com
+*** O servidor padrão não está disponível
+Server:  UnKnown
+Address:  (vazio)</code></pre>
+
+                        <p><strong>✅ Solução Temporária:</strong></p>
+                        <pre><code># Testar com DNS público manualmente:
+C:\> nslookup www.google.com 8.8.8.8
+Servidor:  dns.google
+Address:  8.8.8.8
+
+Resposta não autoritativa:
+Nome:    www.google.com
+Addresses:  142.251.128.100
+✅ DNS público funciona!</code></pre>
+
+                        <p><strong>✅ Solução Permanente (Windows):</strong></p>
+                        <ul>
+                            <li>Painel de Controle → Rede e Internet → Central de Rede e Compartilhamento</li>
+                            <li>Alterar configurações do adaptador → Botão direito na interface → Propriedades</li>
+                            <li>Protocolo IP versão 4 (TCP/IPv4) → Propriedades</li>
+                            <li>Marcar "Usar os seguintes endereços de servidor DNS"</li>
+                            <li>DNS preferencial: <code>8.8.8.8</code> (Google)</li>
+                            <li>DNS alternativo: <code>1.1.1.1</code> (Cloudflare)</li>
+                        </ul>
+
+                        <p>Ou via linha de comando:</p>
+                        <pre><code>netsh interface ipv4 set dns "Wi-Fi" static 8.8.8.8
+netsh interface ipv4 add dns "Wi-Fi" 1.1.1.1 index=2</code></pre>
+                    </div>
+
+                    <div class="example">
+                        <span class="example-title">📖 Outro Exemplo: Site Empresa Não Resolve, Mas Google Sim</span>
+                        <pre><code>C:\> nslookup www.siteinterno.empresa.com
+Servidor:  dns.google
+Address:  8.8.8.8
+
+*** dns.google não conseguiu localizar www.siteinterno.empresa.com: Non-existent domain</code></pre>
+
+                        <p><strong>🔴 Problema:</strong> O DNS público (8.8.8.8) não conhece domínios internos da empresa.</p>
+
+                        <p><strong>✅ Solução:</strong> Usar o DNS interno da empresa:</p>
+                        <pre><code>C:\> nslookup www.siteinterno.empresa.com 192.168.1.10
+Servidor:  dns.empresa.local
+Address:  192.168.1.10
+
+Nome:    www.siteinterno.empresa.com
+Address:  192.168.10.50
+✅ DNS interno funciona!</code></pre>
+
+                        <p><strong>Configurar DNS interno como primário:</strong> 192.168.1.10 (DNS empresa) e 8.8.8.8 como secundário.</p>
+                    </div>
+
+                    <div class="tip">
+                        <span class="tip-title">💡 Limpar Cache DNS</span>
+                        <p>Às vezes o problema é cache DNS desatualizado (IP antigo armazenado localmente):</p>
+                        <pre><code># Windows
+ipconfig /flushdns
+
+# Linux
+sudo systemd-resolve --flush-caches   # Ubuntu/Debian
+sudo killall -HUP mDNSResponder       # macOS</code></pre>
+                    </div>
+                </div>
+
+                <div class="journey-step" style="border-left-color: #c0392b;">
+                    <span class="journey-step-number" style="background: linear-gradient(135deg, #c0392b, #a93226);">5</span>
+                    <strong>Verificar Conexões e Portas Ativas</strong>
+                    <p><strong>Situação:</strong> "Meu servidor web não está acessível na porta 80" ou "Quero ver quais programas estão usando a rede"</p>
+                    <p><strong>Quinta pergunta:</strong> Quais portas estão abertas e quais conexões estão ativas?</p>
+                </div>
+
+                <div class="protocol-card">
+                    <div class="protocol-header">
+                        <span class="protocol-name">netstat</span>
+                        <span class="protocol-layer">Camada 4 (Transporte)</span>
+                    </div>
+
+                    <p><strong>O que faz:</strong> Mostra conexões de rede ativas, portas em escuta, tabelas de roteamento e estatísticas de interface.</p>
+
+                    <p><strong>Comandos essenciais:</strong></p>
+                    <pre><code># Windows
+netstat -a              # Todas as conexões e portas em escuta
+netstat -n              # Formato numérico (não resolve nomes)
+netstat -ano            # Adiciona PID do processo (Process ID)
+netstat -r              # Tabela de roteamento
+netstat -s              # Estatísticas por protocolo
+netstat -e              # Estatísticas de interface (Ethernet)
+
+# Ver qual programa usa porta específica (Windows)
+netstat -ano | findstr :80
+netstat -ano | findstr :443
+
+# Linux
+netstat -tulpn          # TCP/UDP, Listening, Program, Numeric
+netstat -anp            # All, Numeric, Program
+ss -tulpn               # Alternativa moderna ao netstat (mais rápido)</code></pre>
+
+                    <div class="example">
+                        <span class="example-title">📖 Exemplo Real: "Não Consigo Iniciar Meu Servidor Web - Porta 80 em Uso"</span>
+                        <p><strong>Problema:</strong> Você tenta iniciar Apache/Nginx e recebe erro "Address already in use :80"</p>
+
+                        <p><strong>Diagnóstico:</strong></p>
+                        <pre><code>C:\> netstat -ano | findstr :80
+
+TCP    0.0.0.0:80       0.0.0.0:0       LISTENING       4
+TCP    [::]:80          [::]:0          LISTENING       4</code></pre>
+
+                        <p><strong>🔴 Porta 80 está sendo usada pelo processo PID 4</strong></p>
+
+                        <p><strong>Descobrir qual processo é o PID 4:</strong></p>
+                        <pre><code>C:\> tasklist | findstr " 4 "
+System                    4 Services                   0     12.345 K
+
+🔴 É o processo "System" - geralmente IIS (servidor web da Microsoft)</code></pre>
+
+                        <p><strong>✅ Soluções:</strong></p>
+                        <ol>
+                            <li><strong>Parar o IIS:</strong> Painel de Controle → Ativar/Desativar Recursos do Windows → Desmarcar IIS</li>
+                            <li><strong>Mudar porta do seu servidor:</strong> Configure Apache/Nginx para usar porta 8080 ao invés de 80</li>
+                            <li><strong>Usar ambos:</strong> Configure IIS para escutar em 80 e Apache em 8080</li>
+                        </ol>
+                    </div>
+
+                    <div class="example">
+                        <span class="example-title">📖 Outro Exemplo: Verificar Conexões Suspeitas</span>
+                        <pre><code>C:\> netstat -ano
+
+Protocolo  Endereço local       Endereço externo       Estado         PID
+TCP        192.168.1.50:52341   142.251.128.100:443    ESTABLISHED    8456
+TCP        192.168.1.50:52342   140.82.121.3:443       ESTABLISHED    8456
+TCP        192.168.1.50:52343   <strong style="color: #e74c3c;">185.220.101.5:6667</strong>     ESTABLISHED    <strong style="color: #e74c3c;">12345</strong>
+TCP        192.168.1.50:49152   192.168.1.1:80         ESTABLISHED    4532</code></pre>
+
+                        <p><strong>🔴 Conexão suspeita detectada:</strong></p>
+                        <ul>
+                            <li>IP 185.220.101.5 porta 6667 (IRC - protocolo de chat antigo, usado por botnets)</li>
+                            <li>PID 12345 - processo desconhecido</li>
+                        </ul>
+
+                        <p><strong>Investigar o processo:</strong></p>
+                        <pre><code>C:\> tasklist | findstr 12345
+svchost.exe              12345 Console                 1     15.234 K
+
+# Ver caminho completo do executável:
+C:\> wmic process where processid=12345 get ExecutablePath
+C:\Users\User\AppData\Local\Temp\svchost.exe
+🔴 svchost.exe em pasta suspeita! O legítimo fica em C:\Windows\System32\</code></pre>
+
+                        <p><strong>✅ Ação:</strong> Possível malware. Executar antivírus, desconectar da rede, e remover o processo.</p>
+                    </div>
+
+                    <div class="tip">
+                        <span class="tip-title">💡 Estados de Conexão TCP</span>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Estado</th>
+                                    <th>Significado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>LISTENING</code></td>
+                                    <td>Porta aberta aguardando conexões (servidor)</td>
+                                </tr>
+                                <tr>
+                                    <td><code>ESTABLISHED</code></td>
+                                    <td>Conexão ativa e funcionando</td>
+                                </tr>
+                                <tr>
+                                    <td><code>TIME_WAIT</code></td>
+                                    <td>Conexão fechada, aguardando pacotes atrasados</td>
+                                </tr>
+                                <tr>
+                                    <td><code>CLOSE_WAIT</code></td>
+                                    <td>Conexão sendo fechada (lado remoto fechou)</td>
+                                </tr>
+                                <tr>
+                                    <td><code>SYN_SENT</code></td>
+                                    <td>Tentando estabelecer conexão (enviou SYN)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="journey-step" style="border-left-color: #16a085;">
+                    <span class="journey-step-number" style="background: linear-gradient(135deg, #16a085, #117a65);">6</span>
+                    <strong>Verificar Tabela ARP (IP ↔ MAC)</strong>
+                    <p><strong>Situação:</strong> "Rede local intermitente" ou "Alguns PCs na LAN não respondem"</p>
+                    <p><strong>Sexta pergunta:</strong> O mapeamento IP → MAC Address está correto?</p>
+                </div>
+
+                <div class="protocol-card">
+                    <div class="protocol-header">
+                        <span class="protocol-name">arp</span>
+                        <span class="protocol-layer">Camada 2/3 (Enlace/Rede)</span>
+                    </div>
+
+                    <p><strong>O que faz:</strong> Exibe e modifica a tabela ARP (Address Resolution Protocol), que mapeia endereços IP para endereços MAC (endereços físicos da placa de rede).</p>
+
+                    <p><strong>Comandos:</strong></p>
+                    <pre><code># Mostrar cache ARP
+arp -a                    # Windows/Linux
+arp -n                    # Linux (numérico, sem resolver nomes)
+
+# Deletar entrada específica
+arp -d 192.168.1.100      # Windows/Linux
+
+# Deletar todas entradas (Windows)
+arp -d *
+
+# Adicionar entrada estática (Windows)
+arp -s 192.168.1.100 AA-BB-CC-DD-EE-FF
+
+# Linux (moderno)
+ip neigh show             # Mostrar tabela ARP
+ip neigh flush all        # Limpar cache ARP</code></pre>
+
+                    <div class="example">
+                        <span class="example-title">📖 Exemplo Real: ARP Spoofing/Poisoning</span>
+                        <p><strong>Problema:</strong> Você está em um café e percebe que alguém pode estar interceptando seu tráfego.</p>
+
+                        <p><strong>Verificar ARP:</strong></p>
+                        <pre><code>C:\> arp -a
+
+Interface: 192.168.0.45 --- 0x4
+  Endereço IP       Endereço físico        Tipo
+  192.168.0.1       aa-bb-cc-dd-ee-ff      dinâmica   # Gateway
+  192.168.0.10      11-22-33-44-55-66      dinâmica
+  192.168.0.20      11-22-33-44-55-66      dinâmica   🔴 DUPLICADO!</code></pre>
+
+                        <p><strong>🔴 Problema identificado:</strong></p>
+                        <ul>
+                            <li>Dois IPs diferentes (192.168.0.10 e 192.168.0.20) com o <strong>mesmo MAC</strong></li>
+                            <li>Possível <strong>ARP Spoofing</strong> - ataque man-in-the-middle</li>
+                        </ul>
+
+                        <p><strong>✅ Ação imediata:</strong></p>
+                        <ul>
+                            <li>Desconectar da rede Wi-Fi</li>
+                            <li>Usar VPN antes de reconectar</li>
+                            <li>Informar administrador da rede</li>
+                        </ul>
+                    </div>
+
+                    <div class="warning">
+                        <span class="warning-title">⚠️ Por Que ARP É Importante?</span>
+                        <p>Mesmo conhecendo o IP de destino (exemplo: 192.168.1.100), seu computador precisa do <strong>MAC Address</strong> para enviar o quadro Ethernet na rede local.</p>
+                        <p><strong>Fluxo normal:</strong></p>
+                        <ol>
+                            <li>Você: "Quero enviar para 192.168.1.100, mas qual é o MAC dele?"</li>
+                            <li>Broadcast ARP: "Quem tem 192.168.1.100? Me envie seu MAC!"</li>
+                            <li>192.168.1.100: "Sou eu! Meu MAC é 11:22:33:44:55:66"</li>
+                            <li>Você armazena no cache ARP e envia o quadro</li>
+                        </ol>
+                        <p>Se o cache ARP estiver errado ou envenenado (ARP poisoning), o quadro vai para o destino errado!</p>
+                    </div>
+                </div>
+
+                <div class="journey-step" style="border-left-color: #8e44ad;">
+                    <span class="journey-step-number" style="background: linear-gradient(135deg, #8e44ad, #7d3c98);">7</span>
+                    <strong>Verificar Tabela de Roteamento</strong>
+                    <p><strong>Situação:</strong> "Consigo acessar alguns sites mas não outros" ou "Não consigo acessar outra sub-rede da empresa"</p>
+                    <p><strong>Sétima pergunta:</strong> Meu computador sabe como chegar ao destino?</p>
+                </div>
+
+                <div class="protocol-card">
+                    <div class="protocol-header">
+                        <span class="protocol-name">route</span>
+                        <span class="protocol-layer">Camada 3 (Rede)</span>
+                    </div>
+
+                    <p><strong>O que faz:</strong> Exibe e manipula a tabela de roteamento IP, que determina para onde enviar pacotes com base no IP de destino.</p>
+
+                    <p><strong>Comandos:</strong></p>
+                    <pre><code># Windows
+route print               # Mostrar tabela de roteamento completa
+route print -4            # Apenas IPv4
+route add 192.168.2.0 MASK 255.255.255.0 192.168.1.1
+route delete 192.168.2.0
+
+# Linux
+route -n                  # Mostrar tabela (numérico)
+ip route show             # Moderno (recomendado)
+ip route add 192.168.2.0/24 via 192.168.1.1
+ip route del 192.168.2.0/24</code></pre>
+
+                    <div class="example">
+                        <span class="example-title">📖 Exemplo Real: Rota Padrão Ausente</span>
+                        <pre><code>C:\> route print
+===========================================================================
+Lista de Interfaces
+  4...00 1c 42 00 00 08 ......Intel Ethernet
+  1...Software Loopback Interface 1
+===========================================================================
+
+Rotas Ativas:
+Destino de rede     Máscara         Gateway       Interface      Métrica
+     127.0.0.0       255.0.0.0       Em link     127.0.0.1        331
+   192.168.1.0   255.255.255.0       Em link    192.168.1.50      281
+  192.168.1.50  255.255.255.255      Em link    192.168.1.50      281
+🔴 FALTANDO: 0.0.0.0 0.0.0.0 192.168.1.1 (rota padrão/default gateway)</code></pre>
+
+                        <p><strong>🔴 Problema:</strong> Sem rota padrão, pacotes para fora da rede local não sabem para onde ir!</p>
+
+                        <p><strong>✅ Adicionar rota padrão:</strong></p>
+                        <pre><code>C:\> route add 0.0.0.0 MASK 0.0.0.0 192.168.1.1
+ OK!</code></pre>
+
+                        <p>Ou via DHCP (renovar configuração):</p>
+                        <pre><code>C:\> ipconfig /renew</code></pre>
+                    </div>
+                </div>
+
+                <div class="summary-box" style="margin: 3em 0;">
+                    <h3 style="text-align: center;">🎯 Tabela Resumo: Qual Comando Usar Quando?</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sintoma</th>
+                                <th>Comando</th>
+                                <th>O que verificar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>"Nenhum site abre"</td>
+                                <td><code>ipconfig /all</code></td>
+                                <td>IP, Gateway, DNS configurados?</td>
+                            </tr>
+                            <tr>
+                                <td>"Conexão lenta ou intermitente"</td>
+                                <td><code>ping 8.8.8.8</code></td>
+                                <td>Perda de pacotes? Alta latência?</td>
+                            </tr>
+                            <tr>
+                                <td>"Site X lento, mas Google normal"</td>
+                                <td><code>tracert site.com</code></td>
+                                <td>Onde está o gargalo?</td>
+                            </tr>
+                            <tr>
+                                <td>"Funciona por IP, não por nome"</td>
+                                <td><code>nslookup site.com</code></td>
+                                <td>DNS resolvendo corretamente?</td>
+                            </tr>
+                            <tr>
+                                <td>"Porta já em uso"</td>
+                                <td><code>netstat -ano</code></td>
+                                <td>Qual processo está usando a porta?</td>
+                            </tr>
+                            <tr>
+                                <td>"Alguns PCs na LAN invisíveis"</td>
+                                <td><code>arp -a</code></td>
+                                <td>Cache ARP atualizado? Duplicados?</td>
+                            </tr>
+                            <tr>
+                                <td>"Sub-rede X inacessível"</td>
+                                <td><code>route print</code></td>
+                                <td>Existe rota para essa rede?</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="tip" style="background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%); border-left-color: #27ae60;">
+                    <span class="tip-title" style="color: white;">🏆 Fluxo de Diagnóstico Profissional (Ordem Correta)</span>
+                    <ol style="color: white;">
+                        <li><strong>Camada 3 - Configuração local:</strong> <code>ipconfig /all</code> → Tenho IP, gateway, DNS?</li>
+                        <li><strong>Camada 1 - Loopback:</strong> <code>ping 127.0.0.1</code> → Pilha TCP/IP OK?</li>
+                        <li><strong>Camada 2/3 - Gateway local:</strong> <code>ping [gateway]</code> → Alcanço meu roteador?</li>
+                        <li><strong>Camada 3 - Internet:</strong> <code>ping 8.8.8.8</code> → Tenho conectividade externa?</li>
+                        <li><strong>Camada 7 - DNS:</strong> <code>nslookup google.com</code> → DNS funciona?</li>
+                        <li><strong>Camada 7 - Aplicação:</strong> <code>ping google.com</code> → Resolução + conectividade OK?</li>
+                        <li><strong>Se falha em ponto específico:</strong> <code>tracert destino</code> → Onde está o problema?</li>
+                    </ol>
+                </div>
+            </section>
+
+            <div class="tip" style="margin: 4em 0; padding: 3em; text-align: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <h2 style="color: white; margin-bottom: 1em;">🎓 Parabéns!</h2>
+                <p style="font-size: 1.3em; line-height: 2;">Você agora domina as ferramentas essenciais de diagnóstico de redes! Com esses comandos e a metodologia correta, você pode resolver 90% dos problemas de rede que encontrar.</p>
+                <p style="font-size: 1.1em; margin-top: 1.5em;">💪 Pratique cada comando em situações reais. A experiência consolida o conhecimento!</p>
+            </div>

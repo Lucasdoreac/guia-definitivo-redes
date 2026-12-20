@@ -1,0 +1,1122 @@
+<section id="introducao">
+                <h2>📚 Introdução: A Filosofia Deste Curso</h2>
+
+                <div class="concept-box">
+                    <h3>Por Que Este Guia É Diferente?</h3>
+                    <p>A maioria dos materiais sobre redes apresenta os conceitos de forma isolada, como uma lista de definições para decorar. Este guia adota uma abordagem fundamentalmente diferente: <strong>narrativa baseada em causa e efeito</strong>.</p>
+
+                    <p>Ao invés de simplesmente dizer "DHCP fornece endereços IP", você entenderá:</p>
+                    <ul>
+                        <li><strong>O problema que existia antes:</strong> Configurar manualmente centenas de computadores é impraticável</li>
+                        <li><strong>Por que o DHCP foi criado:</strong> Automatizar a distribuição de configurações de rede</li>
+                        <li><strong>O que acontece sem ele:</strong> IPs duplicados, configurações erradas, isolamento de rede</li>
+                        <li><strong>Como ele se conecta a outros conceitos:</strong> Sem DHCP, você não obtém o endereço do DNS. Sem DNS, não resolve nomes. Sem Gateway, não acessa a internet.</li>
+                    </ul>
+                </div>
+
+                <div class="summary-box">
+                    <h4>🎯 O Que Você Dominará Após Este Curso</h4>
+                    <ul>
+                        <li>✅ A <strong>jornada completa</strong> de um dado: do momento que você clica até a resposta aparecer na tela</li>
+                        <li>✅ <strong>Por que</strong> cada protocolo existe e qual problema ele resolve</li>
+                        <li>✅ A <strong>relação</strong> entre conceitos aparentemente separados (IP e MAC, TCP e HTTP, DNS e DHCP)</li>
+                        <li>✅ Como <strong>diagnosticar</strong> problemas de rede de forma metódica e lógica</li>
+                        <li>✅ Como <strong>deduzir</strong> respostas para variações de perguntas sem precisar decorar</li>
+                        <li>✅ O <strong>contexto histórico</strong> e os problemas que levaram à criação de cada tecnologia</li>
+                    </ul>
+                </div>
+
+                <div class="tip">
+                    <span class="tip-title">💡 Como Usar Este Guia Eficientemente</span>
+                    <ul>
+                        <li>📖 <strong>Leia sequencialmente:</strong> Cada conceito se baseia nos anteriores</li>
+                        <li>🔁 <strong>Revise as analogias:</strong> Elas transformam conceitos abstratos em imagens mentais concretas</li>
+                        <li>🎨 <strong>Desenhe diagramas:</strong> Visualize a jornada dos dados atravessando as camadas</li>
+                        <li>❓ <strong>Pergunte "por quê":</strong> Para cada conceito, pergunte "Que problema isto resolve?"</li>
+                        <li>🔗 <strong>Conecte os pontos:</strong> Sempre pense em como um conceito depende do outro</li>
+                    </ul>
+                </div>
+            </section>
+<section id="modelo-osi">
+                <h2>🔷 O Modelo OSI: A Arquitetura Universal</h2>
+
+                <div class="concept-box">
+                    <h3>O Problema Fundamental: Complexidade</h3>
+                    <p>Imagine se toda vez que você enviasse um e-mail, o programa de e-mail precisasse:</p>
+                    <ul>
+                        <li>Saber exatamente qual cabo está conectado e qual voltagem usar</li>
+                        <li>Detectar e corrigir erros de transmissão bit a bit</li>
+                        <li>Conhecer todos os roteadores entre você e o destinatário</li>
+                        <li>Gerenciar colisões de pacotes na rede local</li>
+                        <li>Implementar criptografia do zero</li>
+                    </ul>
+
+                    <p>Seria <strong>impossível</strong> desenvolver qualquer aplicação de rede!</p>
+
+                    <p><strong>A solução:</strong> Dividir o problema em <strong>camadas independentes</strong>, onde cada camada:</p>
+                    <ul>
+                        <li>Resolve um problema específico</li>
+                        <li>Oferece serviços para a camada superior</li>
+                        <li>Usa serviços da camada inferior</li>
+                        <li>Pode ser modificada sem afetar as outras (desde que mantenha a interface)</li>
+                    </ul>
+                </div>
+
+                <div class="layer-diagram">
+                    <div class="layer">
+                        <div class="layer-number">7</div>
+                        <h4>Aplicação</h4>
+                        <p><strong>Protocolos:</strong> HTTP, DNS, FTP, SMTP, SSH</p>
+                        <p><strong>Problema resolvido:</strong> Interface com usuário</p>
+                        <small>Você interage diretamente com esta camada</small>
+                    </div>
+                    <div class="layer">
+                        <div class="layer-number">6</div>
+                        <h4>Apresentação</h4>
+                        <p><strong>Funções:</strong> SSL/TLS, criptografia, compressão</p>
+                        <p><strong>Problema resolvido:</strong> Formatação e segurança dos dados</p>
+                        <small>Traduz entre formatos diferentes</small>
+                    </div>
+                    <div class="layer">
+                        <div class="layer-number">5</div>
+                        <h4>Sessão</h4>
+                        <p><strong>Funções:</strong> NetBIOS, estabelecer/manter/encerrar sessões</p>
+                        <p><strong>Problema resolvido:</strong> Gerenciamento de diálogos</p>
+                        <small>Mantém conversas organizadas</small>
+                    </div>
+                    <div class="layer">
+                        <div class="layer-number">4</div>
+                        <h4>Transporte</h4>
+                        <p><strong>Protocolos:</strong> TCP (confiável), UDP (rápido)</p>
+                        <p><strong>Problema resolvido:</strong> Entrega fim-a-fim e multiplexação</p>
+                        <small>Garante que dados cheguem completos (ou rapidamente)</small>
+                    </div>
+                    <div class="layer">
+                        <div class="layer-number">3</div>
+                        <h4>Rede</h4>
+                        <p><strong>Protocolos:</strong> IP, ICMP, ARP, roteamento</p>
+                        <p><strong>Problema resolvido:</strong> Endereçamento global e roteamento</p>
+                        <small>Encontra o caminho entre redes diferentes</small>
+                    </div>
+                    <div class="layer">
+                        <div class="layer-number">2</div>
+                        <h4>Enlace</h4>
+                        <p><strong>Protocolos:</strong> Ethernet, Wi-Fi, MAC Address</p>
+                        <p><strong>Problema resolvido:</strong> Comunicação confiável na rede local</p>
+                        <small>Entrega entre dispositivos vizinhos</small>
+                    </div>
+                    <div class="layer">
+                        <div class="layer-number">1</div>
+                        <h4>Física</h4>
+                        <p><strong>Elementos:</strong> Cabos, sinais elétricos, Wi-Fi, fibra</p>
+                        <p><strong>Problema resolvido:</strong> Transmissão de bits brutos</p>
+                        <small>O meio físico de transporte</small>
+                    </div>
+                </div>
+
+                <div class="analogy">
+                    <span class="analogy-title">🏢 Analogia Completa: O Sistema Postal em Camadas</span>
+
+                    <div class="flow-step" style="background: rgba(52, 152, 219, 0.1); border-left-color: #3498db;">
+                        <strong>Camada 7 - Aplicação:</strong> Você escrevendo uma carta em português, decidindo o conteúdo. (Equivalente: você digitando um e-mail ou acessando um site)
+                    </div>
+
+                    <div class="flow-step" style="background: rgba(52, 152, 219, 0.1); border-left-color: #3498db;">
+                        <strong>Camada 6 - Apresentação:</strong> Você decide usar um envelope adequado, talvez um envelope de segurança para proteger o conteúdo. (Equivalente: criptografia HTTPS)
+                    </div>
+
+                    <div class="flow-step" style="background: rgba(52, 152, 219, 0.1); border-left-color: #3498db;">
+                        <strong>Camada 5 - Sessão:</strong> Você numera as cartas "1 de 3", "2 de 3", "3 de 3" para manter uma conversa contínua. (Equivalente: manter uma sessão de login ativa)
+                    </div>
+
+                    <div class="flow-step" style="background: rgba(155, 89, 182, 0.1); border-left-color: #9b59b6;">
+                        <strong>Camada 4 - Transporte:</strong> Você decide entre carta registrada (TCP - com comprovante e rastreamento) ou carta comum (UDP - mais rápida, sem garantias).
+                    </div>
+
+                    <div class="flow-step" style="background: rgba(46, 204, 113, 0.1); border-left-color: #2ecc71;">
+                        <strong>Camada 3 - Rede:</strong> Os correios planejam a rota: de São Paulo para Manaus, passando por Brasília e Cuiabá. (Equivalente: roteadores decidindo o caminho na internet)
+                    </div>
+
+                    <div class="flow-step" style="background: rgba(241, 196, 15, 0.1); border-left-color: #f1c40f;">
+                        <strong>Camada 2 - Enlace:</strong> O carteiro local entrega de uma agência dos correios para a próxima na mesma cidade. (Equivalente: switch entregando quadros Ethernet na LAN)
+                    </div>
+
+                    <div class="flow-step" style="background: rgba(231, 76, 60, 0.1); border-left-color: #e74c3c;">
+                        <strong>Camada 1 - Física:</strong> O caminhão dos correios transportando fisicamente as cartas pelas estradas. (Equivalente: sinais elétricos ou luz viajando pelos cabos)
+                    </div>
+                </div>
+
+                <div class="tip">
+                    <span class="tip-title">🧠 Mnemônicos para Memorização</span>
+                    <p><strong>De cima para baixo (7→1):</strong> "All People Seem To Need Data Processing"</p>
+                    <p><strong>De baixo para cima (1→7):</strong> "Please Do Not Throw Sausage Pizza Away"</p>
+                    <p><strong>Em Português (7→1):</strong> "Alguns Professores Sempre Testam Nossos Dados Pessoais"</p>
+                    <p><strong>Mas lembre-se:</strong> Mais importante que decorar a ordem é entender <strong>por que</strong> cada camada existe!</p>
+                </div>
+
+                <div class="warning">
+                    <span class="warning-title">⚠️ Modelo OSI vs Modelo TCP/IP</span>
+                    <p><strong>OSI (7 camadas):</strong> Modelo teórico criado pela ISO. Didaticamente perfeito, mas não é exatamente o que se usa na prática.</p>
+                    <p><strong>TCP/IP (4 camadas):</strong> Modelo prático usado na internet real:</p>
+                    <ul>
+                        <li><strong>Camada 4 - Aplicação</strong> (combina OSI 5, 6, 7)</li>
+                        <li><strong>Camada 3 - Transporte</strong> (igual ao OSI)</li>
+                        <li><strong>Camada 2 - Internet/Rede</strong> (igual ao OSI 3)</li>
+                        <li><strong>Camada 1 - Acesso à Rede</strong> (combina OSI 1 e 2)</li>
+                    </ul>
+                    <p>Neste guia, usamos o modelo OSI por ser mais detalhado, mas saiba que na prática TCP/IP é o que predomina.</p>
+                </div>
+            </section>
+<section id="jornada-completa">
+                <h2>🚀 A Grande Jornada de Um Dado: Do Clique à Tela</h2>
+
+                <div class="subtitle">
+                    🎬 O Filme Completo: Acessando www.google.com
+                </div>
+
+                <div class="summary-box">
+                    <h4>📋 O Roteiro da Viagem</h4>
+                    <p>Quando você digita <code>www.google.com</code> no navegador e pressiona Enter, uma sequência fascinante de eventos se desenrola em <strong>milissegundos</strong>. Vamos seguir cada passo desta jornada:</p>
+                </div>
+
+                <div class="interactive-diagram">
+                    <h3 style="color: white; margin-top: 0;">🎭 Ato 1: Preparação (O Computador Ganha Uma Identidade)</h3>
+
+                    <div class="flow-step">
+                        <strong>Passo 0 (Pré-requisito):</strong> Seu computador precisa de uma identidade na rede
+                        <p>📡 <strong>DHCP entra em ação</strong> (se ainda não tiver configuração):</p>
+                        <ul>
+                            <li>Seu PC grita (broadcast): "Há algum servidor DHCP aqui?" (DHCP Discover)</li>
+                            <li>Servidor DHCP: "Sim! Posso te dar o IP 192.168.1.50" (DHCP Offer)</li>
+                            <li>Seu PC: "Aceito!" (DHCP Request)</li>
+                            <li>Servidor: "Confirmado! Aqui estão suas configurações completas:" (DHCP Acknowledge)
+                                <ul>
+                                    <li>🏷️ IP: 192.168.1.50</li>
+                                    <li>🎭 Máscara: 255.255.255.0</li>
+                                    <li>🚪 Gateway: 192.168.1.1</li>
+                                    <li>📖 DNS: 8.8.8.8</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="journey-step">
+                    <span class="journey-step-number">1</span>
+                    <strong>Tradução do Nome (DNS) - Camada 7</strong>
+                    <p>O navegador não entende "www.google.com", ele precisa de um número IP.</p>
+                    <p><strong>Solicitação DNS:</strong></p>
+                    <ul>
+                        <li>Navegador pergunta ao servidor DNS (8.8.8.8): "Qual o IP de www.google.com?"</li>
+                        <li>DNS responde: "É 142.251.128.100"</li>
+                        <li>Esta consulta usa <strong>UDP porta 53</strong> (rápido, sem necessidade de confiabilidade extrema)</li>
+                        <li>Se falhar, tenta de novo</li>
+                    </ul>
+                </div>
+
+                <div class="journey-step">
+                    <span class="journey-step-number">2</span>
+                    <strong>Estabelecimento da Conexão (TCP Three-Way Handshake) - Camada 4</strong>
+                    <p>Antes de enviar a solicitação da página, o navegador estabelece uma conexão confiável:</p>
+                    <p><strong>O Diálogo do Handshake:</strong></p>
+                    <pre><code>Cliente → Servidor: SYN (Synchronize)
+"Olá Google, quero estabelecer conexão. Meu número de sequência inicial é 1000."
+
+Servidor → Cliente: SYN-ACK (Synchronize-Acknowledge)
+"Ok, aceito a conexão! Meu número de sequência inicial é 5000. Confirmo seu 1000."
+
+Cliente → Servidor: ACK (Acknowledge)
+"Confirmo seu 5000. Conexão estabelecida!"</code></pre>
+                    <p><strong>Agora</strong> a conexão está pronta para transferir dados.</p>
+                </div>
+
+                <div class="journey-step">
+                    <span class="journey-step-number">3</span>
+                    <strong>Solicitação HTTP/HTTPS - Camada 7</strong>
+                    <p>Com a conexão TCP estabelecida, o navegador envia a requisição:</p>
+                    <pre><code>GET / HTTP/1.1
+Host: www.google.com
+User-Agent: Mozilla/5.0 ...
+Accept: text/html...</code></pre>
+                    <p>Como estamos usando HTTPS (porta 443), esta requisição é <strong>criptografada</strong> via TLS antes de ser enviada.</p>
+                </div>
+
+                <div class="journey-step">
+                    <span class="journey-step-number">4</span>
+                    <strong>Encapsulamento - Descendo as Camadas</strong>
+                    <p>A requisição HTTP agora precisa "viajar" pela rede. Ela desce pelas camadas sendo empacotada:</p>
+
+                    <p><strong>Camada 4 (Transporte - TCP):</strong></p>
+                    <ul>
+                        <li>Adiciona cabeçalho TCP com:
+                            <ul>
+                                <li>Porta de origem: 52341 (escolhida aleatoriamente)</li>
+                                <li>Porta de destino: 443 (HTTPS)</li>
+                                <li>Número de sequência</li>
+                                <li>Checksum para detecção de erros</li>
+                            </ul>
+                        </li>
+                        <li>Resultado: <strong>Segmento TCP</strong></li>
+                    </ul>
+
+                    <p><strong>Camada 3 (Rede - IP):</strong></p>
+                    <ul>
+                        <li>Adiciona cabeçalho IP com:
+                            <ul>
+                                <li>IP de origem: 192.168.1.50 (você)</li>
+                                <li>IP de destino: 142.251.128.100 (Google)</li>
+                                <li>TTL (Time To Live): 64 (limite de roteadores)</li>
+                            </ul>
+                        </li>
+                        <li>Resultado: <strong>Pacote IP</strong></li>
+                    </ul>
+
+                    <p><strong>Camada 2 (Enlace - Ethernet):</strong></p>
+                    <ul>
+                        <li>Seu PC compara: "142.251.128.100 está na minha rede local?" (usando a máscara)</li>
+                        <li>Resposta: NÃO! É uma rede externa!</li>
+                        <li>Decisão: "Preciso enviar para o Gateway (192.168.1.1)"</li>
+                        <li>Problema: Conheço o IP do Gateway, mas preciso do <strong>MAC Address</strong> dele!</li>
+                        <li><strong>ARP é acionado:</strong>
+                            <ul>
+                                <li>PC grita (broadcast): "Quem tem o IP 192.168.1.1? Me envie seu MAC!"</li>
+                                <li>Roteador responde: "Sou eu! Meu MAC é AA:BB:CC:DD:EE:FF"</li>
+                            </ul>
+                        </li>
+                        <li>Adiciona cabeçalho Ethernet com:
+                            <ul>
+                                <li>MAC de origem: 11:22:33:44:55:66 (seu PC)</li>
+                                <li>MAC de destino: AA:BB:CC:DD:EE:FF (seu roteador)</li>
+                            </ul>
+                        </li>
+                        <li>Resultado: <strong>Quadro Ethernet</strong></li>
+                    </ul>
+
+                    <p><strong>Camada 1 (Física):</strong></p>
+                    <ul>
+                        <li>O quadro é convertido em sinais:
+                            <ul>
+                                <li>Cabo Ethernet: Pulsos elétricos</li>
+                                <li>Wi-Fi: Ondas de rádio (2.4 GHz ou 5 GHz)</li>
+                                <li>Fibra óptica: Pulsos de luz</li>
+                            </ul>
+                        </li>
+                        <li>Viaja pelo meio físico até o roteador</li>
+                    </ul>
+                </div>
+
+                <div class="journey-step">
+                    <span class="journey-step-number">5</span>
+                    <strong>Viagem Pelos Roteadores da Internet</strong>
+                    <p>Seu roteador recebe o quadro e começa o processo de roteamento:</p>
+                    <ol>
+                        <li>Remove o quadro Ethernet (não é mais relevante)</li>
+                        <li>Olha o IP de destino: 142.251.128.100</li>
+                        <li>Consulta sua <strong>tabela de roteamento</strong>:
+                            <ul>
+                                <li>"Não está na rede local"</li>
+                                <li>"Use a rota padrão: envie para o roteador do ISP"</li>
+                            </ul>
+                        </li>
+                        <li>Decrementa o TTL (64 → 63)</li>
+                        <li>Cria um <strong>novo</strong> quadro Ethernet com o MAC do próximo roteador</li>
+                        <li>Envia para o ISP</li>
+                    </ol>
+                    <p>Este processo se repete em <strong>cada roteador</strong> no caminho:</p>
+                    <ul>
+                        <li>Roteador do ISP</li>
+                        <li>Roteadores de backbone da internet</li>
+                        <li>Roteadores do Google</li>
+                    </ul>
+                    <p>Cada um:
+                        <ul>
+                            <li>Remove o quadro antigo</li>
+                            <li>Consulta a tabela de roteamento</li>
+                            <li>Decrementa o TTL</li>
+                            <li>Cria novo quadro para o próximo salto</li>
+                        </ul>
+                    </p>
+                </div>
+
+                <div class="journey-step">
+                    <span class="journey-step-number">6</span>
+                    <strong>Chegada ao Servidor do Google</strong>
+                    <p>O pacote finalmente chega ao servidor. Agora o processo <strong>inverso</strong> acontece (desencapsulamento):</p>
+                    <ul>
+                        <li><strong>Camada 1:</strong> Sinais físicos são convertidos em bits</li>
+                        <li><strong>Camada 2:</strong> Quadro Ethernet é processado, MAC verificado, cabeçalho removido</li>
+                        <li><strong>Camada 3:</strong> Pacote IP é processado, IP de destino verificado ("É para mim!"), cabeçalho removido</li>
+                        <li><strong>Camada 4:</strong> Segmento TCP é processado, porta 443 identificada, checksum verificado, dados reordenados se necessário</li>
+                        <li><strong>Camada 7:</strong> Requisição HTTP é descriptografada (TLS), interpretada pelo servidor web</li>
+                    </ul>
+                </div>
+
+                <div class="journey-step">
+                    <span class="journey-step-number">7</span>
+                    <strong>Processamento e Resposta</strong>
+                    <p>O servidor web do Google:</p>
+                    <ol>
+                        <li>Processa a requisição GET /</li>
+                        <li>Busca a página HTML correspondente</li>
+                        <li>Cria a resposta HTTP:
+                            <pre><code>HTTP/1.1 200 OK
+Content-Type: text/html
+Content-Length: 15234
+
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;...</code></pre>
+                        </li>
+                        <li>Inicia o processo <strong>inverso</strong> de encapsulamento</li>
+                        <li>A resposta viaja de volta pelos mesmos (ou diferentes) roteadores</li>
+                    </ol>
+                </div>
+
+                <div class="journey-step">
+                    <span class="journey-step-number">8</span>
+                    <strong>Recebimento da Resposta</strong>
+                    <p>Seu computador recebe os pacotes da resposta:</p>
+                    <ul>
+                        <li>TCP garante que todos os segmentos chegaram</li>
+                        <li>TCP reordena se necessário (usando números de sequência)</li>
+                        <li>TCP entrega a resposta HTTP completa para o navegador</li>
+                        <li>Navegador renderiza o HTML</li>
+                        <li>Você vê a página do Google! ✨</li>
+                    </ul>
+                </div>
+
+                <div class="journey-step">
+                    <span class="journey-step-number">9</span>
+                    <strong>Encerramento da Conexão</strong>
+                    <p>Após a transferência, a conexão TCP é encerrada (Four-Way Handshake):</p>
+                    <pre><code>Cliente → Servidor: FIN (Finish)
+"Terminei de enviar dados."
+
+Servidor → Cliente: ACK
+"Confirmo, recebi seu FIN."
+
+Servidor → Cliente: FIN
+"Eu também terminei."
+
+Cliente → Servidor: ACK
+"Confirmo, conexão encerrada!"</code></pre>
+                </div>
+            </section>
+
+            <div class="summary-box" style="margin: 3em 0;">
+                <h3 style="text-align: center; margin-bottom: 1em;">🎯 Conceito-Chave da Jornada</h3>
+                <p style="font-size: 1.1em;">Cada etapa desta jornada depende da anterior. Entender esta <strong>dependência</strong> é a chave para diagnosticar problemas:</p>
+                <ul>
+                    <li>Se o DNS falha, você não consegue o IP, e a jornada para antes de começar</li>
+                    <li>Se o ARP falha, você não consegue o MAC do Gateway, e o pacote não sai da sua rede local</li>
+                    <li>Se o TCP handshake falha, você não estabelece conexão, mesmo que o IP esteja correto</li>
+                    <li>Se um roteador no meio do caminho estiver fora, o pacote nunca chega ao destino</li>
+                </ul>
+            </div>
+<section id="camada-fisica">
+                <h2>⚡ Camada 1: Camada Física - A Fundação de Tudo</h2>
+
+                <div class="concept-box">
+                    <h3>O Problema Fundamental</h3>
+                    <p>Computadores processam informação como <strong>bits</strong> (0s e 1s) - abstrações digitais. Mas bits não podem viajar pelo mundo real por si mesmos. Precisamos de um <strong>meio físico</strong> que possa representar e transmitir esses bits.</p>
+
+                    <p><strong>Pergunta central:</strong> Como transformar 0s e 1s em algo que possa viajar de um lugar para outro?</p>
+
+                    <p><strong>Resposta:</strong> Usando propriedades físicas mensuráveis:</p>
+                    <ul>
+                        <li><strong>Voltagem:</strong> 0V = bit 0, 5V = bit 1 (cabo de cobre)</li>
+                        <li><strong>Luz:</strong> Luz apagada = bit 0, Luz acesa = bit 1 (fibra óptica)</li>
+                        <li><strong>Frequência de rádio:</strong> Modulação de ondas = bits (Wi-Fi)</li>
+                    </ul>
+                </div>
+
+                <div class="concept-box">
+                    <h3>Responsabilidades da Camada Física</h3>
+                    <ul>
+                        <li><strong>Características Elétricas:</strong> Qual voltagem representa 0 e 1? Qual frequência usar?</li>
+                        <li><strong>Características Mecânicas:</strong> Qual tipo de conector? Quantos pinos? Como encaixar?</li>
+                        <li><strong>Características Funcionais:</strong> O que cada pino do conector faz? (transmissão, recepção, terra)</li>
+                        <li><strong>Características Procedurais:</strong> Quando transmitir? Quando receber? Como sincronizar?</li>
+                        <li><strong>Taxa de Transmissão:</strong> Quantos bits por segundo podem ser enviados?</li>
+                    </ul>
+                </div>
+
+                <div class="subtitle">📡 Meios de Transmissão</div>
+
+                <div class="comparison-table">
+                    <div class="comparison-card">
+                        <h4>🔌 Cabo de Cobre (Par Trançado)</h4>
+                        <p><strong>Como funciona:</strong> Transmite dados através de pulsos elétricos em fios de cobre.</p>
+
+                        <p><strong>Por que "Par Trançado"?</strong></p>
+                        <ul>
+                            <li>Fios são entrelaçados (trançados) para reduzir <strong>interferência eletromagnética</strong></li>
+                            <li>Cada fio gera um campo magnético. Ao trançar, os campos se cancelam mutuamente</li>
+                            <li>Reduz crosstalk (interferência entre pares vizinhos)</li>
+                        </ul>
+
+                        <p><strong>Tipos:</strong></p>
+                        <ul>
+                            <li><strong>UTP (Unshielded Twisted Pair):</strong> Sem blindagem metálica
+                                <ul>
+                                    <li>✅ Mais barato, flexível, fácil de instalar</li>
+                                    <li>❌ Mais suscetível a interferências</li>
+                                    <li>📍 Uso: Redes domésticas e pequenos escritórios</li>
+                                </ul>
+                            </li>
+                            <li><strong>STP (Shielded Twisted Pair):</strong> Com blindagem metálica
+                                <ul>
+                                    <li>✅ Proteção extra contra interferências</li>
+                                    <li>❌ Mais caro, menos flexível</li>
+                                    <li>📍 Uso: Ambientes industriais, hospitais (muita interferência)</li>
+                                </ul>
+                            </li>
+                        </ul>
+
+                        <p><strong>Categorias (CAT):</strong></p>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Categoria</th>
+                                    <th>Velocidade</th>
+                                    <th>Alcance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Cat 5e</td>
+                                    <td>1 Gbps</td>
+                                    <td>100m</td>
+                                </tr>
+                                <tr>
+                                    <td>Cat 6</td>
+                                    <td>10 Gbps</td>
+                                    <td>55m</td>
+                                </tr>
+                                <tr>
+                                    <td>Cat 6a</td>
+                                    <td>10 Gbps</td>
+                                    <td>100m</td>
+                                </tr>
+                                <tr>
+                                    <td>Cat 7</td>
+                                    <td>10 Gbps</td>
+                                    <td>100m</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <p><strong>Limitações:</strong></p>
+                        <ul>
+                            <li>Alcance limitado (~100m)</li>
+                            <li>Interferência eletromagnética</li>
+                            <li>Atenuação do sinal com a distância</li>
+                        </ul>
+                    </div>
+
+                    <div class="comparison-card">
+                        <h4>💡 Fibra Óptica</h4>
+                        <p><strong>Como funciona:</strong> Transmite dados através de pulsos de luz em um núcleo de vidro ou plástico extremamente fino.</p>
+
+                        <p><strong>Princípio Físico:</strong> Reflexão interna total - a luz "quica" nas paredes internas da fibra sem escapar.</p>
+
+                        <p><strong>Tipos:</strong></p>
+                        <ul>
+                            <li><strong>Monomodo (Single-Mode):</strong>
+                                <ul>
+                                    <li>Núcleo muito fino (~9 micrometros)</li>
+                                    <li>Um único raio de luz viaja em linha reta</li>
+                                    <li>Alcance: Até 100 km ou mais</li>
+                                    <li>Uso: Longas distâncias (conexões entre cidades, cabos submarinos)</li>
+                                </ul>
+                            </li>
+                            <li><strong>Multimodo (Multi-Mode):</strong>
+                                <ul>
+                                    <li>Núcleo mais grosso (~50-62.5 micrometros)</li>
+                                    <li>Múltiplos raios de luz viajam refletindo</li>
+                                    <li>Alcance: Até 2 km</li>
+                                    <li>Uso: Prédios, campus universitários</li>
+                                </ul>
+                            </li>
+                        </ul>
+
+                        <p><strong>Vantagens:</strong></p>
+                        <ul>
+                            <li>✅ <strong>Imune a interferências eletromagnéticas</strong> (usa luz, não eletricidade)</li>
+                            <li>✅ <strong>Alcance muito maior</strong> (até 100 km sem amplificação)</li>
+                            <li>✅ <strong>Velocidades altíssimas</strong> (100 Gbps, 400 Gbps ou mais)</li>
+                            <li>✅ <strong>Mais segura</strong> (difícil interceptar luz sem quebrar a fibra)</li>
+                            <li>✅ <strong>Menor atenuação</strong> do sinal</li>
+                        </ul>
+
+                        <p><strong>Desvantagens:</strong></p>
+                        <ul>
+                            <li>❌ Mais cara (material e instalação)</li>
+                            <li>❌ Mais frágil (vidro pode quebrar com dobras bruscas)</li>
+                            <li>❌ Requer equipamentos e técnicos especializados</li>
+                            <li>❌ Conectores precisam de fusão ou polimento perfeito</li>
+                        </ul>
+
+                        <p><strong>Usos:</strong></p>
+                        <ul>
+                            <li>Backbone da internet (cabos submarinos intercontinentais)</li>
+                            <li>Data centers</li>
+                            <li>Conexões entre prédios</li>
+                            <li>Fibra até a casa (FTTH - Fiber To The Home)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="comparison-table">
+                    <div class="comparison-card">
+                        <h4>📡 Sem Fio (Wireless)</h4>
+                        <p><strong>Como funciona:</strong> Transmite dados através de ondas eletromagnéticas (rádio) no ar.</p>
+
+                        <p><strong>Tecnologias Principais:</strong></p>
+
+                        <p><strong>Wi-Fi (IEEE 802.11):</strong></p>
+                        <ul>
+                            <li><strong>802.11n:</strong> Até 600 Mbps, 2.4 GHz e 5 GHz</li>
+                            <li><strong>802.11ac (Wi-Fi 5):</strong> Até 3.5 Gbps, 5 GHz</li>
+                            <li><strong>802.11ax (Wi-Fi 6):</strong> Até 9.6 Gbps, 2.4 GHz e 5 GHz, mais eficiente</li>
+                            <li><strong>802.11be (Wi-Fi 7):</strong> Até 46 Gbps, 2.4/5/6 GHz</li>
+                        </ul>
+
+                        <p><strong>Bluetooth:</strong></p>
+                        <ul>
+                            <li>Curto alcance (10m típico)</li>
+                            <li>Baixo consumo de energia</li>
+                            <li>Uso: Periféricos, fones de ouvido, sensores</li>
+                        </ul>
+
+                        <p><strong>Celular (4G/5G):</strong></p>
+                        <ul>
+                            <li>Longo alcance (quilômetros)</li>
+                            <li>Infraestrutura de torres celulares</li>
+                            <li>5G: Até 10 Gbps (teórico)</li>
+                        </ul>
+
+                        <p><strong>Vantagens:</strong></p>
+                        <ul>
+                            <li>✅ Mobilidade total</li>
+                            <li>✅ Fácil instalação (sem cabos)</li>
+                            <li>✅ Flexibilidade espacial</li>
+                        </ul>
+
+                        <p><strong>Desvantagens:</strong></p>
+                        <ul>
+                            <li>❌ Interferências (paredes, outros dispositivos, micro-ondas)</li>
+                            <li>❌ Menor segurança (ondas de rádio podem ser interceptadas)</li>
+                            <li>❌ Alcance limitado</li>
+                            <li>❌ Velocidade reduzida com distância/obstáculos</li>
+                            <li>❌ Compartilhamento do meio (colisões)</li>
+                        </ul>
+                    </div>
+
+                    <div class="comparison-card" style="background: linear-gradient(135deg, #e8f8f5, #d0ece7);">
+                        <h4>📊 Comparação Rápida</h4>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Característica</th>
+                                    <th>Cobre</th>
+                                    <th>Fibra</th>
+                                    <th>Wi-Fi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Custo</strong></td>
+                                    <td>💰 Baixo</td>
+                                    <td>💰💰💰 Alto</td>
+                                    <td>💰💰 Médio</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Velocidade</strong></td>
+                                    <td>Até 10 Gbps</td>
+                                    <td>Até 400+ Gbps</td>
+                                    <td>Até 9.6 Gbps</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Alcance</strong></td>
+                                    <td>~100m</td>
+                                    <td>~100 km</td>
+                                    <td>~50m</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Interferência</strong></td>
+                                    <td>Média</td>
+                                    <td>Nenhuma</td>
+                                    <td>Alta</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Segurança</strong></td>
+                                    <td>Boa</td>
+                                    <td>Excelente</td>
+                                    <td>Baixa</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Instalação</strong></td>
+                                    <td>Fácil</td>
+                                    <td>Difícil</td>
+                                    <td>Muito Fácil</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="concept-box">
+                    <h3>🔧 Dispositivos da Camada Física</h3>
+
+                    <h4>Hub (Concentrador) - O Gritador Burro</h4>
+                    <p><strong>O que faz:</strong> Recebe sinais elétricos em uma porta e os <strong>copia</strong> (repete/amplifica) para <strong>todas</strong> as outras portas.</p>
+
+                    <p><strong>Nível de inteligência:</strong> <span class="key-concept">ZERO</span></p>
+                    <ul>
+                        <li>Não entende endereços MAC</li>
+                        <li>Não entende endereços IP</li>
+                        <li>Não entende protocolos</li>
+                        <li>Apenas amplifica e retransmite sinais elétricos</li>
+                    </ul>
+
+                    <p><strong>Problemas:</strong></p>
+                    <ul>
+                        <li>🚨 <strong>Colisões constantes:</strong> Se dois dispositivos transmitem ao mesmo tempo, os sinais se misturam e corrompem</li>
+                        <li>🚨 <strong>Desperdício de banda:</strong> Todos recebem tudo, mesmo que não seja para eles</li>
+                        <li>🚨 <strong>Segurança zero:</strong> Todos veem o tráfego de todos</li>
+                        <li>🚨 <strong>Performance horrível:</strong> Toda a rede compartilha a mesma largura de banda</li>
+                    </ul>
+
+                    <p><strong>Protocolo CSMA/CD (Carrier Sense Multiple Access with Collision Detection):</strong></p>
+                    <p>Necessário em redes com hubs para gerenciar colisões:</p>
+                    <ol>
+                        <li><strong>Carrier Sense:</strong> "Ouça antes de falar" - Verifique se alguém está transmitindo</li>
+                        <li><strong>Multiple Access:</strong> Múltiplos dispositivos compartilham o mesmo meio</li>
+                        <li><strong>Collision Detection:</strong> Se detectar colisão, pare de transmitir, espere um tempo aleatório, tente novamente</li>
+                    </ol>
+
+                    <p><strong>Status atual:</strong> <span class="warning-title">OBSOLETO</span> - Substituído por switches em todas as redes modernas.</p>
+                </div>
+
+                <div class="analogy">
+                    <span class="analogy-title">🎤 Analogia: Hub como Gritador em Uma Sala</span>
+                    <p>Imagine uma sala com 10 pessoas. Quando uma pessoa (PC-A) diz algo para PC-B, há um hub no centro da sala que <strong>grita</strong> tudo que ouve para <strong>todas as 9 outras pessoas</strong>, mesmo que a mensagem seja privada.</p>
+                    <p>Se duas pessoas tentam falar ao mesmo tempo, o hub grita ambas as mensagens simultaneamente, criando um barulho incompreensível (colisão).</p>
+                    <p>Um <strong>switch</strong>, por outro lado, seria como uma pessoa inteligente que ouve a mensagem e apenas sussurra diretamente no ouvido da pessoa correta, sem incomodar os outros.</p>
+                </div>
+            </section>
+
+            <div class="summary-box" style="margin: 3em 0;">
+                <h3 style="text-align: center;">🧠 Lições-Chave da Camada Física</h3>
+                <ul>
+                    <li>A Camada Física não entende dados, protocolos ou endereços - apenas <strong>transmite bits</strong></li>
+                    <li>A escolha do meio (cobre, fibra, wireless) depende de: custo, distância, velocidade necessária, ambiente físico</li>
+                    <li>Hubs são obsoletos porque não oferecem inteligência - switches (Camada 2) os substituíram completamente</li>
+                    <li>Problemas nesta camada causam: "cabo desconectado", "sem sinal Wi-Fi", "sinal fraco"</li>
+                </ul>
+            </div>
+<section id="camada-enlace">
+                <h2>🔗 Camada 2: Camada de Enlace - A Ponte Entre Vizinhos</h2>
+
+                <div class="concept-box">
+                    <h3>O Problema Fundamental: Endereçamento Local</h3>
+                    <p>A Camada Física apenas transmite bits, mas não tem inteligência. Como sabemos <strong>quem</strong> deve receber esses bits na rede local?</p>
+
+                    <p><strong>Pergunta central:</strong> Se vários dispositivos compartilham o mesmo cabo/Wi-Fi, como garantir que cada um receba apenas as mensagens destinadas a ele?</p>
+
+                    <p><strong>Resposta:</strong> A Camada de Enlace cria um sistema de <strong>endereçamento local</strong> (MAC Address) e <strong>inteligência de entrega</strong> (Switches).</p>
+
+                    <p><strong>Responsabilidades:</strong></p>
+                    <ul>
+                        <li><strong>Endereçamento local:</strong> Identificar dispositivos na mesma rede física (MAC Address)</li>
+                        <li><strong>Controle de acesso ao meio:</strong> Gerenciar quem transmite e quando (evitar colisões)</li>
+                        <li><strong>Detecção de erros:</strong> Verificar se os bits chegaram corretamente (CRC - Cyclic Redundancy Check)</li>
+                        <li><strong>Entrega inteligente:</strong> Switches aprendem onde cada dispositivo está e enviam dados apenas para o destino correto</li>
+                    </ul>
+                </div>
+
+                <div class="subtitle">🏷️ MAC Address: A Identidade Física</div>
+
+                <div class="concept-box">
+                    <h3>O Que É o MAC Address?</h3>
+                    <p><strong>MAC (Media Access Control) Address</strong> é um identificador <strong>único e permanente</strong> gravado na placa de rede de cada dispositivo no mundo.</p>
+
+                    <p><strong>Formato:</strong> 48 bits (6 bytes) geralmente escrito em hexadecimal</p>
+                    <pre><code>Exemplo: AA:BB:CC:DD:EE:FF  ou  AA-BB-CC-DD-EE-FF
+
+Estrutura:
+AA:BB:CC        DD:EE:FF
+   ↓               ↓
+  OUI            NIC
+(Fabricante)   (Número Serial)</code></pre>
+
+                    <p><strong>OUI (Organizationally Unique Identifier):</strong> Primeiros 3 bytes - Identifica o fabricante</p>
+                    <ul>
+                        <li><code>00:1A:A0:xx:xx:xx</code> = Cisco</li>
+                        <li><code>00:50:56:xx:xx:xx</code> = VMware</li>
+                        <li><code>08:00:27:xx:xx:xx</code> = VirtualBox</li>
+                        <li><code>D8:9E:F3:xx:xx:xx</code> = Apple</li>
+                    </ul>
+
+                    <p><strong>NIC (Network Interface Controller):</strong> Últimos 3 bytes - Número serial único do dispositivo</p>
+                </div>
+
+                <div class="warning">
+                    <span class="warning-title">⚠️ MAC Address vs IP Address - Por Que Precisamos de Ambos?</span>
+                    <p>Esta é uma das perguntas mais comuns e confusas em redes!</p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Característica</th>
+                                <th>MAC Address</th>
+                                <th>IP Address</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Camada OSI</strong></td>
+                                <td>Camada 2 (Enlace)</td>
+                                <td>Camada 3 (Rede)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Escopo</strong></td>
+                                <td>Rede local (LAN)</td>
+                                <td>Global (Internet)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Natureza</strong></td>
+                                <td>Fixo (gravado no hardware)</td>
+                                <td>Dinâmico (pode mudar)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Tamanho</strong></td>
+                                <td>48 bits (6 bytes)</td>
+                                <td>32 bits IPv4, 128 bits IPv6</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Usado para</strong></td>
+                                <td>Entrega entre vizinhos diretos</td>
+                                <td>Roteamento entre redes diferentes</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Analogia</strong></td>
+                                <td>CPF (identidade física única)</td>
+                                <td>Endereço residencial (muda se você mudar de casa)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p><strong>Por que ambos?</strong></p>
+                    <ul>
+                        <li><strong>IP:</strong> "Quero enviar para 142.251.128.100 (Google)" - roteamento global</li>
+                        <li><strong>MAC:</strong> "Para chegar lá, preciso primeiro enviar para o gateway local AA:BB:CC:DD:EE:FF" - entrega local</li>
+                    </ul>
+
+                    <p>IP te leva até a <strong>cidade certa</strong>. MAC te leva até a <strong>casa certa</strong> dentro daquela cidade.</p>
+                </div>
+
+                <div class="analogy">
+                    <span class="analogy-title">📬 Analogia: Entregador Local vs GPS Global</span>
+                    <p>Imagine que você quer enviar uma encomenda de São Paulo para uma casa em Manaus:</p>
+
+                    <p><strong>IP Address (Camada 3):</strong></p>
+                    <ul>
+                        <li>É como o <strong>endereço completo</strong>: "Rua das Flores, 123, Bairro Centro, Manaus-AM, CEP 69000-000"</li>
+                        <li>Os correios usam este endereço para <strong>rotear</strong> a encomenda entre cidades</li>
+                        <li>São Paulo → Brasília → Cuiabá → Manaus</li>
+                    </ul>
+
+                    <p><strong>MAC Address (Camada 2):</strong></p>
+                    <ul>
+                        <li>É como a <strong>identidade do morador</strong>: CPF ou nome completo</li>
+                        <li>O carteiro local usa isso para <strong>entregar na casa certa</strong> dentro do bairro</li>
+                        <li>Só funciona no <strong>bairro local</strong> (rede local)</li>
+                        <li>Se você mudar de casa, seu CPF (MAC) continua o mesmo, mas seu endereço (IP) muda</li>
+                    </ul>
+                </div>
+
+                <div class="subtitle">🔀 Switch: O Dispositivo Inteligente da Camada 2</div>
+
+                <div class="concept-box">
+                    <h3>O Que É Um Switch?</h3>
+                    <p>Um <strong>switch</strong> é um dispositivo de Camada 2 que <strong>aprende</strong> onde cada dispositivo está conectado e <strong>envia dados apenas para o destino correto</strong>.</p>
+
+                    <p><strong>Como funciona:</strong></p>
+                    <ol>
+                        <li><strong>Aprende (Learning):</strong> Quando um dispositivo envia dados, o switch guarda "MAC AA:BB:CC está na porta 3" na <strong>tabela MAC</strong></li>
+                        <li><strong>Encaminha (Forwarding):</strong> Quando recebe um quadro para MAC AA:BB:CC, consulta a tabela e envia <strong>apenas pela porta 3</strong></li>
+                        <li><strong>Inunda (Flooding):</strong> Se não sabe onde está o MAC de destino, envia por <strong>todas as portas</strong> (exceto a de origem)</li>
+                        <li><strong>Filtra (Filtering):</strong> Se origem e destino estão na mesma porta, descarta (não precisa retransmitir)</li>
+                    </ol>
+                </div>
+
+                <div class="comparison-table">
+                    <div class="comparison-card">
+                        <h4>❌ Hub (Camada 1) - OBSOLETO</h4>
+                        <p><strong>Inteligência:</strong> ZERO</p>
+                        <ul>
+                            <li>Recebe em uma porta → Copia para <strong>todas</strong> as portas</li>
+                            <li>Não entende MAC, IP, nada</li>
+                            <li>Todos os dispositivos compartilham a mesma banda</li>
+                            <li>Colisões constantes</li>
+                            <li>Segurança zero (todos veem tudo)</li>
+                        </ul>
+                        <p><strong>Analogia:</strong> Gritador burro que repete tudo para todos</p>
+                    </div>
+
+                    <div class="comparison-card" style="border-color: #27ae60;">
+                        <h4>✅ Switch (Camada 2) - MODERNO</h4>
+                        <p><strong>Inteligência:</strong> ALTA</p>
+                        <ul>
+                            <li>Aprende MACs e cria tabela</li>
+                            <li>Envia apenas para o destino correto</li>
+                            <li>Cada porta tem banda dedicada (full-duplex)</li>
+                            <li>Elimina colisões</li>
+                            <li>Segurança melhorada (isolamento de tráfego)</li>
+                        </ul>
+                        <p><strong>Analogia:</strong> Pessoa inteligente que sussurra apenas para quem deve ouvir</p>
+                    </div>
+                </div>
+
+                <div class="example">
+                    <span class="example-title">📖 Exemplo Real: Switch Aprendendo e Encaminhando</span>
+                    <p><strong>Cenário:</strong> Switch com 4 portas, 4 PCs conectados</p>
+
+                    <pre><code>Porta 1: PC-A (MAC: AA:AA:AA:AA:AA:AA)
+Porta 2: PC-B (MAC: BB:BB:BB:BB:BB:BB)
+Porta 3: PC-C (MAC: CC:CC:CC:CC:CC:CC)
+Porta 4: PC-D (MAC: DD:DD:DD:DD:DD:DD)</code></pre>
+
+                    <p><strong>Passo 1: PC-A envia para PC-C</strong></p>
+                    <pre><code>Quadro Ethernet:
+  MAC Origem: AA:AA:AA:AA:AA:AA
+  MAC Destino: CC:CC:CC:CC:CC:CC
+  Dados: "Olá PC-C!"
+
+Switch recebe pela Porta 1:
+  1. Aprende: "MAC AA:AA:AA está na Porta 1" → Adiciona à tabela MAC
+  2. Consulta: "Onde está CC:CC:CC?" → Não sabe ainda!
+  3. Flooding: Envia pelas portas 2, 3, 4 (todas exceto 1)</code></pre>
+
+                    <p><strong>Passo 2: PC-C responde para PC-A</strong></p>
+                    <pre><code>Quadro Ethernet:
+  MAC Origem: CC:CC:CC:CC:CC:CC
+  MAC Destino: AA:AA:AA:AA:AA:AA
+  Dados: "Oi PC-A!"
+
+Switch recebe pela Porta 3:
+  1. Aprende: "MAC CC:CC:CC está na Porta 3" → Adiciona à tabela MAC
+  2. Consulta: "Onde está AA:AA:AA?" → Porta 1 (aprendeu antes!)
+  3. Forwarding: Envia <strong>APENAS</strong> pela Porta 1 ✅</code></pre>
+
+                    <p><strong>Tabela MAC do Switch após as trocas:</strong></p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>MAC Address</th>
+                                <th>Porta</th>
+                                <th>Idade (segundos)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>AA:AA:AA:AA:AA:AA</td>
+                                <td>1</td>
+                                <td>10</td>
+                            </tr>
+                            <tr>
+                                <td>CC:CC:CC:CC:CC:CC</td>
+                                <td>3</td>
+                                <td>5</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p><strong>🔴 O que acontece se PC-B e PC-D não transmitirem?</strong> O switch nunca aprende onde eles estão até que transmitam algo!</p>
+                </div>
+
+                <div class="tip">
+                    <span class="tip-title">💡 Visualizando a Tabela MAC do Switch</span>
+                    <p>Em switches gerenciáveis (Cisco, etc.), você pode ver a tabela MAC:</p>
+                    <pre><code># Cisco IOS
+show mac address-table
+
+# Resultado:
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+1       aaaa.aaaa.aaaa    DYNAMIC     Fa0/1
+1       cccc.cccc.cccc    DYNAMIC     Fa0/3</code></pre>
+
+                    <p><strong>Aging Time:</strong> Entradas antigas (300s padrão) são removidas. Se PC-A ficar 5 minutos sem transmitir, o switch esquece onde ele está!</p>
+                </div>
+
+                <div class="subtitle">🔍 ARP em Profundidade: A Ponte Entre IP e MAC</div>
+
+                <div class="concept-box">
+                    <h3>O Problema: Tenho o IP, Mas Preciso do MAC</h3>
+                    <p>Você quer enviar dados para <code>192.168.1.100</code> (camada 3), mas o quadro Ethernet precisa de um <strong>MAC de destino</strong> (camada 2). Como descobrir o MAC associado a esse IP?</p>
+
+                    <p><strong>ARP (Address Resolution Protocol)</strong> resolve este problema através de perguntas e respostas:</p>
+
+                    <ol>
+                        <li><strong>Pergunta (ARP Request):</strong> Broadcast para todos: "Quem tem o IP 192.168.1.100? Me envie seu MAC!"</li>
+                        <li><strong>Resposta (ARP Reply):</strong> Apenas 192.168.1.100 responde: "Sou eu! Meu MAC é AA:BB:CC:DD:EE:FF"</li>
+                        <li><strong>Cache:</strong> O solicitante armazena "192.168.1.100 → AA:BB:CC:DD:EE:FF" no cache ARP</li>
+                        <li><strong>Uso:</strong> Próximas comunicações usam o cache (evita broadcasts repetidos)</li>
+                    </ol>
+                </div>
+
+                <div class="example">
+                    <span class="example-title">📖 Exemplo Real: ARP Request e Reply Detalhado</span>
+                    <p><strong>Situação:</strong> PC-A (192.168.1.10) quer enviar para PC-B (192.168.1.20), mas não sabe o MAC de PC-B</p>
+
+                    <p><strong>1. ARP Request (Broadcast):</strong></p>
+                    <pre><code>Quadro Ethernet:
+  MAC Origem:  11:22:33:44:55:66  (PC-A)
+  MAC Destino: FF:FF:FF:FF:FF:FF  (Broadcast - todos recebem!)
+
+Mensagem ARP:
+  Tipo: Request (1)
+  Sender IP:  192.168.1.10
+  Sender MAC: 11:22:33:44:55:66
+  Target IP:  192.168.1.20
+  Target MAC: 00:00:00:00:00:00  (desconhecido)
+
+Pergunta: "Quem é 192.168.1.20? Sou 192.168.1.10 com MAC 11:22:33:44:55:66"</code></pre>
+
+                    <p><strong>2. ARP Reply (Unicast):</strong></p>
+                    <pre><code>Quadro Ethernet:
+  MAC Origem:  AA:BB:CC:DD:EE:FF  (PC-B)
+  MAC Destino: 11:22:33:44:55:66  (PC-A - direto!)
+
+Mensagem ARP:
+  Tipo: Reply (2)
+  Sender IP:  192.168.1.20
+  Sender MAC: AA:BB:CC:DD:EE:FF
+  Target IP:  192.168.1.10
+  Target MAC: 11:22:33:44:55:66
+
+Resposta: "Sou eu 192.168.1.20! Meu MAC é AA:BB:CC:DD:EE:FF"</code></pre>
+
+                    <p><strong>3. Cache ARP do PC-A:</strong></p>
+                    <pre><code>C:\> arp -a
+
+Interface: 192.168.1.10 --- 0x4
+  Endereço IP       Endereço físico       Tipo
+  192.168.1.20      aa-bb-cc-dd-ee-ff     dinâmico   ← Aprendido via ARP!
+  192.168.1.1       ff-ee-dd-cc-bb-aa     dinâmico   (gateway)</code></pre>
+
+                    <p><strong>✅ Agora PC-A pode enviar dados diretamente sem novo ARP Request!</strong></p>
+                </div>
+
+                <div class="warning">
+                    <span class="warning-title">⚠️ ARP Spoofing / ARP Poisoning - Ataque Comum</span>
+                    <p>Um atacante pode enviar <strong>ARP Replies falsos</strong> para enganar a rede:</p>
+
+                    <pre><code>Atacante envia ARP Reply mentiroso:
+  "Eu sou 192.168.1.1 (gateway)! Meu MAC é XX:XX:XX:XX:XX:XX (atacante)"
+
+Vítima atualiza cache ARP:
+  192.168.1.1 → XX:XX:XX:XX:XX:XX  ← MAC do atacante!
+
+Resultado:
+  Todo tráfego da vítima para internet vai para o atacante primeiro!
+  Atacante pode espionar, modificar ou bloquear dados (Man-in-the-Middle)</code></pre>
+
+                    <p><strong>Proteções:</strong></p>
+                    <ul>
+                        <li><strong>ARP estático:</strong> Configurar manualmente IPs críticos (gateway)</li>
+                        <li><strong>DAI (Dynamic ARP Inspection):</strong> Switches validam ARP Replies</li>
+                        <li><strong>Port Security:</strong> Limitar MACs por porta do switch</li>
+                        <li><strong>Monitoring:</strong> Detectar mudanças suspeitas na tabela ARP</li>
+                    </ul>
+                </div>
+
+                <div class="subtitle">🌐 VLANs: Redes Virtuais na Mesma Infraestrutura</div>
+
+                <div class="concept-box">
+                    <h3>O Problema: Segmentar Sem Comprar Mais Switches</h3>
+                    <p>Em uma empresa, você quer separar:</p>
+                    <ul>
+                        <li>Rede de funcionários (192.168.10.0/24)</li>
+                        <li>Rede de visitantes (192.168.20.0/24)</li>
+                        <li>Rede de servidores (192.168.30.0/24)</li>
+                    </ul>
+
+                    <p>Comprar 3 switches separados é caro e ineficiente. <strong>VLAN (Virtual LAN)</strong> resolve isso!</p>
+
+                    <p><strong>VLAN</strong> permite criar <strong>redes lógicas separadas</strong> no mesmo switch físico:</p>
+                    <ul>
+                        <li>Portas 1-8: VLAN 10 (Funcionários)</li>
+                        <li>Portas 9-16: VLAN 20 (Visitantes)</li>
+                        <li>Portas 17-20: VLAN 30 (Servidores)</li>
+                    </ul>
+
+                    <p><strong>Isolamento total:</strong> VLAN 10 não "vê" VLAN 20 (mesmo estando no mesmo switch!)</p>
+                </div>
+
+                <div class="example">
+                    <span class="example-title">📖 Exemplo Real: Configurando VLANs em Switch Cisco</span>
+                    <pre><code># Criar VLANs
+Switch(config)# vlan 10
+Switch(config-vlan)# name Funcionarios
+Switch(config-vlan)# exit
+
+Switch(config)# vlan 20
+Switch(config-vlan)# name Visitantes
+Switch(config-vlan)# exit
+
+# Atribuir portas às VLANs
+Switch(config)# interface range fa0/1-8
+Switch(config-if-range)# switchport mode access
+Switch(config-if-range)# switchport access vlan 10
+
+Switch(config)# interface range fa0/9-16
+Switch(config-if-range)# switchport mode access
+Switch(config-if-range)# switchport access vlan 20
+
+# Verificar
+Switch# show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+10   Funcionarios                     active    Fa0/1, Fa0/2, ... Fa0/8
+20   Visitantes                       active    Fa0/9, Fa0/10, ... Fa0/16
+30   Servidores                       active    Fa0/17, Fa0/18, Fa0/19, Fa0/20</code></pre>
+
+                    <p><strong>✅ Agora:</strong></p>
+                    <ul>
+                        <li>PC na Fa0/5 (VLAN 10) <strong>não consegue</strong> pingar PC na Fa0/12 (VLAN 20)</li>
+                        <li>Broadcasts de VLAN 10 ficam <strong>isolados</strong> em VLAN 10</li>
+                        <li>Para comunicar entre VLANs, precisa de um <strong>roteador</strong> (Camada 3)</li>
+                    </ul>
+                </div>
+
+                <div class="tip">
+                    <span class="tip-title">💡 Trunk Port: Interligando Switches com VLANs</span>
+                    <p>Se você tem 2 switches com as mesmas VLANs, como interligá-los mantendo a separação?</p>
+
+                    <p><strong>Trunk Port:</strong> Porta que carrega <strong>múltiplas VLANs</strong> entre switches</p>
+                    <pre><code>Switch1(config)# interface gi0/1
+Switch1(config-if)# switchport mode trunk
+Switch1(config-if)# switchport trunk allowed vlan 10,20,30
+
+# Protocolo 802.1Q adiciona tag VLAN aos quadros:
+# Quadro Ethernet + Tag VLAN (4 bytes) com ID da VLAN</code></pre>
+
+                    <p>Agora VLAN 10 de Switch1 se comunica com VLAN 10 de Switch2 através do trunk!</p>
+                </div>
+
+                <div class="summary-box" style="margin: 3em 0;">
+                    <h3 style="text-align: center;">🧠 Lições-Chave da Camada de Enlace</h3>
+                    <ul>
+                        <li>MAC Address é <strong>fixo e local</strong> (identidade física), IP é <strong>dinâmico e global</strong> (endereço lógico)</li>
+                        <li>Switches <strong>aprendem MACs</strong> e encaminham inteligentemente, Hubs apenas copiam buramente</li>
+                        <li>ARP traduz <strong>IP → MAC</strong> através de broadcast (Request) e unicast (Reply)</li>
+                        <li>VLANs permitem <strong>segmentação lógica</strong> sem switches físicos separados</li>
+                        <li>Problemas nesta camada: "Tabela MAC cheia", "ARP spoofing", "VLAN mismatch", "loop de switching"</li>
+                        <li>Comandos úteis: <code>arp -a</code>, <code>show mac address-table</code>, <code>show vlan</code></li>
+                    </ul>
+                </div>
+            </section>
